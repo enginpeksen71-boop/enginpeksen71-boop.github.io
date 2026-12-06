@@ -5,5 +5,22 @@ service cloud.firestore {
     match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+    // Mera paylaşımları: üyeler okur, kendi adına paylaşır, kendi paylaşımını siler.
+    // Yönetici (enginpeksen71@gmail.com) her paylaşımı silebilir.
+    match /posts/{postId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name','meraId','mera','tur','tek','boy','yem','not','foto','wx','t'])
+        && request.resource.data.t == request.time
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.mera is string && request.resource.data.mera.size() <= 80
+        && request.resource.data.yem is string && request.resource.data.yem.size() <= 80
+        && request.resource.data.not is string && request.resource.data.not.size() <= 500
+        && (!('foto' in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() < 300000));
+      allow delete: if request.auth != null
+        && (resource.data.uid == request.auth.uid
+            || (request.auth.token.email == 'enginpeksen71@gmail.com' && request.auth.token.email_verified == true));
+    }
   }
 }

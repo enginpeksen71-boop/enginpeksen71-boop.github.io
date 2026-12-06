@@ -22,6 +22,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef2ef,#0d1514);--card:light-dark(#fff,#15201e);--ink:light-dark(#122120,#e5eeeb);--mut:light-dark(#566664,#93a5a1);--line:light-dark(#d3ddd9,#28352f);--lake:light-dark(#156460,#3db2a6);--lake2:light-dark(#9cc9c3,#2b6e67);--fire:#ff5a1f;--hero:#0f3a37}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+a{color:var(--lake)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:30px;margin-bottom:6px}h3{font-size:19px;font-weight:600}
@@ -136,7 +138,7 @@ body.locked>*:not(#gate):not(#toast){display:none!important}
 <section class="band hero">
 <div class="wrap">
   <div class="top">
-    <div><h1>Mera Defteri Ankara</h1><p class="mut" style="margin:6px 0 0">Ankara ve çevre illerin meraları: rüzgâr, basınç, ay, av saatleri</p></div>
+    <div><h1>Mera Defteri Ankara</h1><p class="mut" style="margin:6px 0 0">LRF ve spin · Ankara'nın perch ve turna meraları</p></div>
     <div class="pick">
       <label style="color:#a9c7c1">Mera<select id="sel"></select></label>
       <button id="refresh" class="btn">Yenile</button>
@@ -165,6 +167,17 @@ body.locked>*:not(#gate):not(#toast){display:none!important}
 </section>
 
 <style>
+.nav{position:sticky;top:0;z-index:900;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(4vw,14px);scrollbar-width:none}
+.nav .scroll::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);min-height:40px;display:inline-flex;align-items:center}
+.nav a.hl{background:var(--fire);border-color:var(--fire);color:#fff}
+</style>
+<nav class="nav" aria-label="Bölümler"><div class="scroll">
+  <a href="#saatler">Av saatleri</a><a href="#meralar">Meralar</a><a href="#paylasim" class="hl">Mera paylaşımları</a><a href="rehber.html#sahteler">Sahte rehberi</a><a href="rehber.html#rigler">Rig rehberi</a><a href="#harita">Harita</a><a href="#defter">Av defterim</a><a href="#acct" id="navAcct" hidden>Hesabım</a>
+</div></nav>
+
+<style>
 .fig{position:relative;min-height:320px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 #chart .night{fill:light-dark(#dfe8e5,#0a1110)}#chart .grid{stroke:var(--line)}#chart .day{stroke:var(--mut);stroke-dasharray:2 3}
@@ -176,7 +189,7 @@ body.locked>*:not(#gate):not(#toast){display:none!important}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:10px 0 0}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 </style>
-<section class="band"><div class="wrap">
+<section class="band" id="saatler"><div class="wrap">
   <h2>Önümüzdeki 3 gün, saat saat</h2>
   <p class="note">Çubuğa dokun ya da üzerine gel; o saatin puanı, rüzgârı ve basıncı görünür.</p>
   <div class="fig" id="chartFig"><svg id="chart"></svg><div class="tipbox" id="tip"></div></div>
@@ -197,8 +210,17 @@ td b{font-weight:600}td time{white-space:nowrap}
 </div></section>
 
 <style>
-.meras{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
-.mera{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px}
+.meras{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.mera{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px 16px;display:grid;gap:8px;overflow:hidden;align-content:start}
+.mera .art{margin:0 -16px 4px;aspect-ratio:320/150;background:#cfe4e2}
+.mera .art svg{display:block;width:100%;height:100%}
+.fame{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fame span{display:inline-flex;align-items:center;gap:6px;background:light-dark(#fff1e9,#33231a);color:light-dark(#9a3a0e,#ffb08f);border-radius:999px;padding:3px 10px 3px 6px;font-size:13px;font-weight:600}
+.fame svg{width:34px;height:14px}
+.mera details{border-top:1px solid var(--line);padding-top:8px}
+.mera summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--lake);min-height:32px;display:flex;align-items:center}
+.mera ul{margin:6px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
+.lure{font-size:14px;background:light-dark(#eef5f3,#14302d);border-radius:10px;padding:8px 10px}
 .mera.on{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire) inset}
 .mera .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .mera .sc{font:700 34px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
@@ -213,10 +235,9 @@ td b{font-weight:600}td time{white-space:nowrap}
 .mform[hidden]{display:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 </style>
-<section class="band"><div class="wrap">
-  <h2>Meraları karşılaştır</h2>
-  <p class="note">Sıralama önümüzdeki 24 saatin en iyi 2 saatlik penceresine göre. Haritada işaretçiyi sürükleyerek konumu düzeltebilirsin. Mesafeler kuş uçuşu.</p>
-  <div id="chips" class="chips" role="group" aria-label="İle göre süz"></div>
+<section class="band" id="meralar"><div class="wrap">
+  <h2>Meralar</h2>
+  <p class="note">Ankara'nın perch ve turna meraları. Puan ve sıralama önümüzdeki 24 saatin en iyi 2 saatlik penceresine göre; mesafeler kuş uçuşu. Avlanma kuralları ve yasak dönemleri değişebilir, gitmeden İl Tarım ve Orman Müdürlüğü duyurularına bak.</p>
   <div id="meras" class="meras"></div>
   <div class="row" style="margin-top:14px"><button id="addMera">Yeni mera ekle</button></div>
   <form id="mf" class="mform" hidden>
@@ -227,6 +248,50 @@ td b{font-weight:600}td time{white-space:nowrap}
     <label>Not (tür, kıyı, yem)<input id="mfNote" maxlength="160"></label>
     <div class="row"><button type="button" id="mfGps" class="btn ghost">Konumumu kullan</button><button type="button" id="mfX" class="btn ghost">Vazgeç</button><button>Kaydet</button></div>
   </form>
+</div></section>
+
+<style>
+.feedgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.feedgrid{grid-template-columns:minmax(0,1fr)}}
+.pform{background:var(--card);border:1.5px solid var(--fire);border-radius:16px;padding:16px;display:grid;gap:10px}
+textarea{font:16px Barlow,sans-serif;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;resize:vertical}
+.pfilter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pfilter button{min-height:38px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;font-size:14px}
+.pfilter button[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:#fff}
+.posts{display:grid;gap:12px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.post img{display:block;width:100%;max-height:440px;object-fit:cover;background:#0b1b1a}
+.post .pb{padding:12px 14px;display:grid;gap:6px}
+.post p{margin:0}
+.post .who{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.post .tg{display:flex;flex-wrap:wrap;gap:6px}
+.post .tg span{font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;background:light-dark(#eef5f3,#14302d);color:var(--lake)}
+.post .tg span:first-child{background:light-dark(#fff1e9,#33231a);color:light-dark(#9a3a0e,#ffb08f)}
+.post .wx{font-size:13px;color:var(--mut)}
+.pprev{position:relative}.pprev img{max-width:100%;border-radius:10px;display:block}
+.pprev button{position:absolute;top:6px;right:6px;min-height:34px;padding:0 10px;background:#000a}
+</style>
+<section class="band" id="paylasim"><div class="wrap">
+  <h2>Mera paylaşımları</h2>
+  <p class="note">Üyelerin av raporları. Hangi merada, hangi sahteyle tuttuğunu paylaş; o anki basınç, rüzgâr ve ay evresi kendiliğinden eklenir. Tam konumun paylaşılmaz, sadece mera adı görünür.</p>
+  <div class="feedgrid">
+    <form id="pf" class="pform" novalidate>
+      <h3>Avını paylaş</h3>
+      <div class="two"><label>Mera<select id="pMera"></select></label><label>Tür<select id="pTur"><option>Perch</option><option>Turna</option><option>Sudak</option><option>Tatlısu kefali</option><option>Diğer</option></select></label></div>
+      <div class="two"><label>Boy (cm)<input id="pBoy" inputmode="decimal" maxlength="6"></label><label>Teknik<select id="pTek"><option>LRF</option><option>Spin</option></select></label></div>
+      <label>Sahte yem<input id="pYem" maxlength="80" placeholder="3 g jig head + 2,5 inç shad, motor oil"></label>
+      <label>Not<textarea id="pNot" maxlength="500" rows="3" placeholder="Saat, derinlik, kıyı, sarım hızı…"></textarea></label>
+      <label>Fotoğraf (isteğe bağlı)<input id="pFoto" type="file" accept="image/*"></label>
+      <div id="pPrev" class="pprev" hidden></div>
+      <label class="chk" style="color:var(--mut)"><input type="checkbox" id="pDefter" checked><span>Av defterime de kaydet</span></label>
+      <p id="pErr" class="warn" role="alert" style="margin:0"></p>
+      <button id="pGo">Paylaş</button>
+    </form>
+    <div>
+      <div class="pfilter" id="pFilter" role="group" aria-label="Meraya göre süz"></div>
+      <div class="posts" id="posts"><p class="mut">Paylaşımlar yükleniyor…</p></div>
+    </div>
+  </div>
 </div></section>
 
 <style>
@@ -243,7 +308,7 @@ td b{font-weight:600}td time{white-space:nowrap}
 .pin span{position:absolute;left:20px;top:-4px;white-space:nowrap;background:#000a;color:#fff;font:600 12px Barlow,sans-serif;padding:2px 6px;border-radius:5px}
 .mepin{width:16px!important;height:16px!important;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px #2563eb44}
 </style>
-<section class="band"><div class="wrap">
+<section class="band" id="harita"><div class="wrap">
   <h2>Harita ve konum takibi</h2>
   <p class="note">Takibi başlatınca konumun, gittiğin iz, en yakın mera ve seçili meraya mesafe ile yön canlı görünür. Ekran açık kalır.</p>
   <div class="tgrid">
@@ -264,11 +329,11 @@ td b{font-weight:600}td time{white-space:nowrap}
 .clist .w{grid-column:1/-1;font-size:13px;color:var(--mut)}
 .clist b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
 </style>
-<section class="band"><div class="wrap">
+<section class="band" id="defter"><div class="wrap">
   <h2>Av defteri</h2>
   <p class="note">Balığı kaydettiğin an konum ile o saatin basınç, rüzgâr, ay evresi ve puanı da kayda geçer. Zamanla hangi koşulda tuttuğun ortaya çıkar.</p>
   <form id="cf" class="cf">
-    <label>Tür<select id="cTur"><option>Levrek (tatlısu)</option><option>Sazan</option><option>Turna</option><option>Sudak</option><option>Tatlısu kefali</option><option>Alabalık</option><option>Yayın</option><option>Diğer</option></select></label>
+    <label>Tür<select id="cTur"><option>Perch (tatlısu levreği)</option><option>Turna</option><option>Sudak</option><option>Tatlısu kefali</option><option>Diğer</option></select></label>
     <label>Boy (cm)<input id="cBoy" inputmode="decimal"></label>
     <label>Ağırlık (g)<input id="cKg" inputmode="decimal"></label>
     <label>Yem / sahte<input id="cYem" maxlength="60" placeholder="3 g jig, firetiger"></label>
@@ -309,10 +374,12 @@ td b{font-weight:600}td time{white-space:nowrap}
   <p>Hava verisi: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), saatlik tahmin, 30 dakikada bir yenilenir. Güneş ve ay hesapları cihazda yapılır, internet olmadan da çalışır. Harita: © OpenStreetMap katkıcıları; uydu görüntüsü Esri. Üye girişi yapıldığında meralar, avlar ve iz hesabına bağlı olarak bulutta da saklanır.</p>
   <p>Av yasağı ve boy sınırları için Tarım ve Orman Bakanlığı'nın amatör balıkçılık tebliğine ve il müdürlüğü kararlarına bak. Baraj gölü kıyılarında ve Kızılırmak'ta su seviyesi aniden değişebilir. <a href="gizlilik.html">Gizlilik politikası</a></p>
   <p style="margin-top:22px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink)"><b>Mera Defteri Ankara</b>, Engin Pekşen tarafından geliştirilmiştir.<br><span class="mut">© 2026 Engin Pekşen · Tüm hakları saklıdır · Sürüm 1.1</span></p>
+  <p><a href="rehber.html">LRF ve Spin Rehberi</a> · <a href="rehber.html#rigler">Silikon rig rehberi</a> · <a href="gizlilik.html">Gizlilik politikası</a></p>
   <div class="row"><button id="exp" class="btn ghost">Yedek al (JSON)</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink)">Yedekten yükle<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
 </div></footer>
 <div id="toast" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;display:none;z-index:2000"></div>
 
+<script src="art.js"></script>
 <script src="lib/leaflet.js"></script>
 <script>
 {
@@ -324,27 +391,39 @@ const hm=ms=>ms==null?'–':new Date(ms).toLocaleTimeString('tr-TR',{hour:'2-dig
 const dayS=ms=>new Date(ms).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'short'});
 const mid=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
 const KEY='meraDefteriAnkara.v2',H1=36e5,DAY=864e5,KIZILAY={lat:39.9208,lng:32.8541};
-const DEF={meras:[
- {id:'m1',il:'Ankara',name:'Çamlıdere Barajı (bent)',lat:40.388,lng:32.3824,note:'Levrek yoğun; sazan için bent tarafı'},
- {id:'m2',il:'Ankara',name:'Kurtboğazı Barajı',lat:40.2697,lng:32.7006,note:'Kazan; mesire alanı tarafı'},
- {id:'m3',il:'Ankara',name:'Eğrekkaya Barajı',lat:40.37,lng:32.71,note:'Kızılcahamam',approx:true},
- {id:'m4',il:'Ankara',name:'Asartepe Barajı',lat:40.1448,lng:32.3863,note:'Ayaş'},
- {id:'m5',il:'Ankara',name:'Çanıllı Göleti',lat:40.167,lng:32.417,note:'Ayaş; mahalle koordinatı',approx:true},
- {id:'m6',il:'Ankara',name:'Mogan Gölü',lat:39.767,lng:32.8,note:'Gölbaşı; özel çevre koruma bölgesi, kurallara dikkat'},
- {id:'m7',il:'Ankara',name:'Eymir Gölü',lat:39.8242,lng:32.8289,note:'ODTÜ arazisi; olta kurallarını kontrol et'},
- {id:'m8',il:'Ankara',name:'Sarıyar Barajı (bent)',lat:40.0398,lng:31.4143,note:'Nallıhan; Sakarya Nehri üzerinde'},
- {id:'m9',il:'Ankara',name:'Kesikköprü Barajı',lat:39.3953,lng:33.421,note:'Bala; Kızılırmak üzerinde'},
- {id:'m10',il:'Kırşehir',name:'Hirfanlı Barajı (bent)',lat:39.2723,lng:33.5188,note:'Kızılırmak; iri yayın balıklarıyla bilinir'},
- {id:'m11',il:'Kırıkkale',name:'Kapulukaya Barajı (bent)',lat:39.7301,lng:33.4833,note:'Kızılırmak üzerinde'},
- {id:'m12',il:'Kırıkkale',name:'Köprüköy, Kızılırmak',lat:39.583,lng:33.433,note:'Keskin; köy koordinatı',approx:true,river:true},
- {id:'m13',il:'Eskişehir',name:'Gökçekaya Barajı (bent)',lat:40.0328,lng:31.0164,note:'Alpu; Sakarya Nehri üzerinde'},
- {id:'m14',il:'Bolu',name:'Gölköy Barajı',lat:40.6952,lng:31.5325,note:'Bolu merkez'},
- {id:'m15',il:'Çorum',name:'Obruk Barajı (bent)',lat:40.7703,lng:34.7881,note:'Dodurga; Kızılırmak üzerinde'},
- {id:'m16',il:'Yozgat',name:'Süreyyabey Barajı',lat:40.0438,lng:35.549,note:'Çekerek Irmağı üzerinde'}
-],sel:'m1',il:'Tümü',catches:[],track:[]};
+const BARAJ=[
+ {id:'b1',il:'Ankara',ilce:'Çamlıdere',name:'Çamlıdere Barajı',lat:40.388,lng:32.3824,fish:['perch'],fame:'Perch avıyla meşhur',
+  desc:'Çam ormanlarının arasında, Ankara\'nın en büyük içme suyu barajlarından biri. Ağaç dalları gibi kollara ayrılan gölde perch sürüleri yoğun.',
+  tips:['Eski dere yatağının kıyıya yaklaştığı yerler ve kol ağızları en verimli noktalar.','Bent önü gölün en derin yeri; kışın perch orada toplanır.','Rüzgâra açık bir göl. Öğleden sonra rüzgâr artınca rüzgâr altındaki koylara geç.'],
+  lure:'LRF: 2–5 g jig head ile 1,5–2,5" silikon, 1–2 numara spinner, mini crank. Derinde drop shot.',scene:{trees:2,dam:true}},
+ {id:'b2',il:'Ankara',ilce:'Kahramankazan',name:'Kurtboğazı Barajı',lat:40.2697,lng:32.7006,fish:['perch','turna'],trophy:true,fame:'Perch ve trofe turna',
+  desc:'Ankara\'ya en yakın baraj göllerinden; 1960\'larda yapıldı, çevresi mesire alanı. Perch\'ün yanında iri, trofe boy turnalarıyla bilinir.',
+  tips:['Trofe turna için iri sahte: 12–15 cm jerkbait, 15–20 g kaşık. Çelik lider şart.','Sazlık ve ot sınırlarına paralel at; sığdan derine geçişler turnanın pusu yeri.','Perch için taşlık şevlerde LRF takımla çalış.'],
+  lure:'Turna: 12–15 cm jerkbait, kaşık, 4–6" shad. Perch: 2–5 g jig head, spinner.',scene:{trees:1,dam:true,trophy:true}},
+ {id:'b3',il:'Ankara',ilce:'Nallıhan',name:'Sarıyar Barajı',lat:40.0398,lng:31.4143,fish:['perch','turna'],fame:'Perch ve turna',
+  desc:'Sakarya Nehri üzerinde, 1956\'da açılan, Türkiye\'nin ilk hidroelektrik barajlarından. Adını veren sarı yarların arasında uzanan geniş bir göl.',
+  tips:['Gölde ticari balıkçılık da yapılıyor; ağ şamandıralarının yakınına atma.','Koylardaki sazlık ve ot kenarları turna için.','Kayalık burunlar ve taşlık şevler perch için.'],
+  lure:'Turna: 10–14 cm jerkbait, spinnerbait. Perch: 3–7 g jig head, mini crank.',scene:{land:'cliff',dam:true,damX:230}},
+ {id:'b4',il:'Ankara',ilce:'Ayaş',name:'Çanıllı (Asartepe Barajı)',lat:40.1452,lng:32.3972,fish:['perch','turna'],fame:'Perch ve turna',
+  desc:'Ayaş\'ta Çanıllı\'nın hemen yanında, haritalarda Asartepe Barajı adıyla geçen gölet. Araçla su kenarına kadar inilebiliyor.',
+  tips:['Sazlık kenarlarında turna, taşlık kıyılarda perch.','Ankara\'ya yakın olduğu için av baskısı fazla; sabah erken ve hafta içi git.','Çöpünü geri götür; kıyıdaki kirlilik en çok şikâyet edilen konu.'],
+  lure:'Turna: sazlık kenarında Texas rig, kaşık, spinnerbait. Perch: 2–4 g jig head.',scene:{land:'steppe',reeds:true,dam:true,damX:220}},
+ {id:'b5',il:'Ankara',ilce:'Kızılcahamam',name:'Eğrekkaya Barajı',lat:40.4959,lng:32.6651,fish:['perch','turna'],fame:'Perch ve turna',
+  desc:'Kızılcahamam ormanlarının içinde, Ankara\'nın içme suyu barajlarından. Ağaçlık kıyıları ve derin koylarıyla perch ve turna merası.',
+  tips:['Ağaçların suya indiği kıyılar ve batık dallar perch\'ün saklandığı yer.','Koyların ağzında turna pusuda bekler; jerkbait\'le dur-kalk çalış.','Orman yolu yağıştan sonra çamurlu olur; aracınla dikkatli in.'],
+  lure:'Perch: 2–5 g jig head, ned rig. Turna: 10–14 cm jerkbait, 4–5" shad.',scene:{trees:2,dam:true,damX:120,dusk:true}},
+ {id:'b6',il:'Kırıkkale',ilce:'Keskin · Bahşılı',name:'Köprüköy / Karaahmetli',lat:39.5773,lng:33.4292,fish:['turna'],river:true,fame:'Turna merası',
+  desc:'Kızılırmak\'ın Kapulukaya Baraj Gölü\'ne karıştığı kol. Sığ ve bol sazlıklı suları turna yatağı; Karaahmetli kolu kuzeyde aynı hatta.',
+  tips:['Kapulukaya\'da yapılan bir çalışmada bir yılda 328 turna örneklenmiş; popülasyon sağlam.','Göl kuyruğu, ölü kollar, dönemeç içleri ve sazlık cepler turnanın yeri.','Barajlar su bıraktığında seviye aniden yükselebilir; nehir yatağında dikkatli ol.'],
+  lure:'Turna: firetiger ya da chartreuse jerkbait, 15–20 g kaşık, spinnerbait. Çelik lider.',scene:{land:'steppe',river:true,bridge:true,reeds:true}}
+];
+const MV=3,isDef=id=>/^b\d+$/.test(id);
+const DEF={meras:BARAJ.map(b=>({id:b.id,il:b.il,name:b.name,lat:b.lat,lng:b.lng})),sel:'b1',il:'Tümü',catches:[],track:[],mv:MV};
+const migrate=s=>{if(s.mv!==MV){s.meras=DEF.meras.map(m=>({...m})).concat((s.meras||[]).filter(m=>m&&!/^m\d+$/.test(m.id)&&!isDef(m.id)));s.mv=MV;if(!s.meras.find(m=>m.id===s.sel))s.sel='b1'}return s};
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.meras))S=JSON.parse(JSON.stringify(DEF));
-S.catches=S.catches||[];S.track=S.track||[];S.il=S.il||'Tümü';
+S.catches=S.catches||[];S.track=S.track||[];S.il=S.il||'Tümü';migrate(S);
+const binfo=id=>BARAJ.find(b=>b.id===id);
 const windyUrl=l=>{const a=(+l.lat).toFixed(3),b=(+l.lng).toFixed(3);return`https://www.windy.com/${a}/${b}?${a},${b},10`};
 let SKEY=KEY;
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(window.MD&&window.MD.onSave)window.MD.onSave()};
@@ -445,14 +524,21 @@ function renderSel(){
  $('#sel').innerHTML=o.join('');$('#sel').value=S.sel;if($('#sel').value!==S.sel&&S.meras[0]){S.sel=S.meras[0].id;$('#sel').value=S.sel}}
 function gauge(v){const a=Math.PI*(1-(v??0)/100),x=100+80*Math.cos(a),y=100-80*Math.sin(a);
  $('#gauge').innerHTML=`<path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#1d4d49" stroke-width="16" stroke-linecap="round"/>`+(v==null?'':`<path d="M20 100A80 80 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${v>=55?'#ff5a1f':'#3db2a6'}" stroke-width="16" stroke-linecap="round"/>`)}
+const SEASON=[{n:'Turna',a:[12,15],b:[3,31]},{n:'Perch',a:[3,15],b:[4,30]}];
+function seasonMsg(s){const now=new Date(),y=now.getFullYear(),d0=new Date(y,now.getMonth(),now.getDate());
+ const st=new Date(y,s.a[0]-1,s.a[1]),en=new Date(y,s.b[0]-1,s.b[1]);
+ const wrap=st>en,inClosed=wrap?(d0>=st||d0<=en):(d0>=st&&d0<=en);
+ const endTxt=`${s.b[1]} ${['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'][s.b[0]-1]}`;
+ if(inClosed)return{closed:true,t:`${s.n} avı kapalı (${endTxt}'a kadar)`};
+ let nx=st;if(nx<d0)nx=new Date(y+1,s.a[0]-1,s.a[1]);const dd=Math.round((nx-d0)/DAY);
+ if(dd<=30)return{closed:false,t:`${s.n} avı ${dd} gün sonra kapanıyor (${s.a[1]} ${['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'][s.a[0]-1]})`};
+ return null}
 function renderHero(){
  const L=selLoc(),w=CUR;
  renderAstroCards(L);
  const wl=$('#windy');if(L)wl.href=windyUrl(L);wl.style.display=L?'inline-flex':'none';
- const td=new Date(),md=(td.getMonth()+1)*100+td.getDate(),ban=$('#ban');
- if(md>=315&&md<=615){ban.hidden=false;ban.className='ban';ban.textContent='Av yasağı dönemi (15 Mart – 15 Haziran): iç sularda çoğu tür için avlanma yasak. İl müdürlüğü kararlarını kontrol et.'}
- else if(md>=215&&md<315){ban.hidden=false;ban.className='ban soft';ban.textContent='15 Mart\'ta iç sularda av yasağı başlıyor (15 Haziran\'a kadar).'}
- else ban.hidden=true;
+ const ban=$('#ban'),msgs=SEASON.map(seasonMsg).filter(Boolean);
+ if(msgs.length){ban.hidden=false;ban.className='ban'+(msgs.some(x=>x.closed)?'':' soft');ban.textContent=msgs.map(x=>x.t).join(' · ')}else ban.hidden=true;
  if(!w){gauge(null);$('#nowScore').textContent='–';$('#nowLabel').textContent=L?'Veri bekleniyor':'Önce bir mera ekle';$('#parts').innerHTML='';$('#wins').innerHTML='';return}
  const i=nowI(w),s=w.sc[i];gauge(s.v);$('#nowScore').textContent=s.v;$('#nowLabel').textContent=label(s.v)+(s.sol?' · '+s.sol:'');
  const P=[['Basınç eğilimi',s.ps,25],['Rüzgâr',s.wsS,20],['Solunar',s.so,25],['Işık',s.li,20],['Ay evresi',s.mo,10]];
@@ -525,19 +611,21 @@ function renderSol(){const L=selLoc();if(!L){$('#sol').innerHTML='';return}
 const armed=new Set();
 const IL_ORDER=['Ankara','Kırıkkale','Kırşehir','Eskişehir','Bolu','Çankırı','Çorum','Yozgat','Konya','Aksaray','Diğer'];
 function ilList(){const s=new Set(S.meras.map(m=>m.il||'Diğer'));return[...IL_ORDER.filter(x=>s.has(x)),...[...s].filter(x=>!IL_ORDER.includes(x))]}
-function renderChips(){const ils=['Tümü',...ilList()];if(!ils.includes(S.il))S.il='Tümü';
- $('#chips').innerHTML=ils.map(il=>{const n=il==='Tümü'?S.meras.length:S.meras.filter(m=>(m.il||'Diğer')===il).length;return`<button type="button" data-il="${esc(il)}" aria-pressed="${il===S.il}">${esc(il)} · ${n}</button>`}).join('')}
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button[data-il]');if(!b)return;S.il=b.dataset.il;save();renderChips();renderMeras()});
+const FN={perch:'Perch',turna:'Turna'};
+const artCache={};
+function mArt(m){const b=binfo(m.id);const k=m.id;if(!artCache[k])artCache[k]=window.ART?ART.scene({...(b?b.scene:{trees:1}),fish:b?b.fish:[],label:m.name}):'';return artCache[k]}
 function renderMeras(){
- renderChips();
- const list=S.meras.filter(m=>S.il==='Tümü'||(m.il||'Diğer')===S.il).map(m=>{const w=prep(W[key(m)]),i=w?nowI(w):0,b=w?bestWin(w,i):null;return{m,w,i,b}}).sort((a,b)=>(b.b?.v??-1)-(a.b?.v??-1));
- $('#meras').innerHTML=list.length?list.map(({m,w,i,b})=>`<article class="mera${m.id===S.sel?' on':''}">
-  <div class="hd"><div><span class="il">${esc(m.il||'Diğer')}</span><h3>${esc(m.name)}</h3><p class="mut">${me?fmtD(dist(me,m))+' uzakta':'Kızılay\'a '+fmtD(dist(KIZILAY,m))}</p></div><div class="sc">${w?w.sc[i].v:'–'}</div></div>
-  ${m.note?`<p>${esc(m.note)}</p>`:''}${m.approx?'<p class="warn">Konum yaklaşık; haritada işaretçiyi sürükleyip düzelt.</p>':''}${m.river?'<p class="warn">Barajlar su bırakınca nehir seviyesi aniden yükselebilir.</p>':''}
+ const list=S.meras.map(m=>{const w=prep(W[key(m)]),i=w?nowI(w):0,b=w?bestWin(w,i):null;return{m,w,i,b,info:binfo(m.id)}}).sort((a,b)=>(b.b?.v??-1)-(a.b?.v??-1));
+ $('#meras').innerHTML=list.length?list.map(({m,w,i,b,info})=>`<article class="mera${m.id===S.sel?' on':''}" id="mera-${esc(m.id)}">
+  <div class="art">${mArt(m)}</div>
+  <div class="hd"><div><h3>${esc(m.name)}</h3><p class="mut">${esc(info?info.ilce+', '+info.il:(m.il||''))} · ${me?fmtD(dist(me,m))+' uzakta':'Kızılay\'a '+fmtD(dist(KIZILAY,m))}</p></div><div class="sc" title="Şimdiki av puanı">${w?w.sc[i].v:'–'}</div></div>
+  ${info?`<div class="fame">${info.fish.map(f=>`<span>${window.ART?ART.fish(f):''}${info.trophy&&f==='turna'?'Trofe turna':FN[f]}</span>`).join('')}</div><p>${esc(info.desc)}</p>`:(m.note?`<p>${esc(m.note)}</p>`:'')}
+  ${info&&info.river?'<p class="warn">Barajlar su bırakınca nehir seviyesi aniden yükselebilir.</p>':''}
   ${w?`<p>Rüzgâr ${nf(w.ws[i])} km/sa ${d16(w.wd[i])} · ${nf(w.p[i])} hPa (${sgn(w.sc[i].dp)})</p>`:'<p class="mut">Hava verisi yok</p>'}
   ${b?`<p><b>En iyi:</b> ${esc(dayS(w.t[b.i]))} ${hm(w.t[b.i])}–${hm(w.t[b.i]+2*H1)} · puan ${Math.round(b.v)}</p>`:''}
-  <div class="row"><button data-a="sel" data-id="${esc(m.id)}">Seç</button><button class="btn ghost" data-a="map" data-id="${esc(m.id)}">Haritada</button><a class="btn ghost" href="${esc(windyUrl(m))}" target="_blank" rel="noopener">Windy</a><button class="btn ghost" data-a="ed" data-id="${esc(m.id)}">Düzenle</button><button class="btn ghost" data-a="del" data-id="${esc(m.id)}">${armed.has(m.id)?'Emin misin? Sil':'Sil'}</button></div>
- </article>`).join(''):'<p class="mut">Bu ilde mera yok. Aşağıdan ekle ya da haritada işaretle.</p>'}
+  ${info?`<p class="lure"><b>Sahte:</b> ${esc(info.lure)} <a href="rehber.html#sahteler">Rehber</a></p><details><summary>Mera ipuçları</summary><ul>${info.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
+  <div class="row"><button data-a="sel" data-id="${esc(m.id)}">Seç</button><button class="btn ghost" data-a="map" data-id="${esc(m.id)}">Haritada</button><a class="btn ghost" href="${esc(windyUrl(m))}" target="_blank" rel="noopener">Windy</a>${info?'':`<button class="btn ghost" data-a="ed" data-id="${esc(m.id)}">Düzenle</button><button class="btn ghost" data-a="del" data-id="${esc(m.id)}">${armed.has(m.id)?'Emin misin? Sil':'Sil'}</button>`}</div>
+ </article>`).join(''):'<p class="mut">Mera yok. Aşağıdan ekle ya da haritada işaretle.</p>'}
 $('#meras').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,m=S.meras.find(x=>x.id===id);if(!m)return;
  if(b.dataset.a==='sel'){S.sel=id;save();load(false);window.scrollTo({top:0,behavior:'smooth'})}
  else if(b.dataset.a==='map'){if(map){map.setView([m.lat,m.lng],14);$('#map').scrollIntoView({behavior:'smooth',block:'center'})}}
@@ -642,7 +730,7 @@ function renderAll(){renderSel();const L2=selLoc();CUR=L2?prep(W[key(L2)]):null;
  renderHero();drawChart();renderSol();renderMeras();drawMap();renderCatches();tStats()}
 $('#sel').onchange=e=>{S.sel=e.target.value;save();load(false)};
 $('#refresh').onclick=()=>{for(const k in W)delete W[k].ok;dayCache.clear();load(true)};
-const norm=s=>{s=s&&Array.isArray(s.meras)?s:JSON.parse(JSON.stringify(DEF));s.catches=Array.isArray(s.catches)?s.catches:[];s.track=Array.isArray(s.track)?s.track:[];s.il=s.il||'Tümü';if(!s.meras.find(m=>m.id===s.sel))s.sel=s.meras[0]?.id||'';return s};
+const norm=s=>{s=s&&Array.isArray(s.meras)?s:JSON.parse(JSON.stringify(DEF));migrate(s);s.catches=Array.isArray(s.catches)?s.catches:[];s.track=Array.isArray(s.track)?s.track:[];s.il=s.il||'Tümü';if(!s.meras.find(m=>m.id===s.sel))s.sel=s.meras[0]?.id||'';return s};
 window.MD={onSave:null,toast,
  get:()=>S,
  use(k,data){SKEY=k;S=norm(data);try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}armed.clear();carm.clear();if(map){map.closePopup()}renderAll();load(false)},
@@ -650,7 +738,11 @@ window.MD={onSave:null,toast,
  deviceData(){return this.local(KEY)},
  fresh:()=>JSON.parse(JSON.stringify(DEF)),
  stopTrack(){if(watchId!=null)$('#trk').click()},
- invalidate(){if(map)setTimeout(()=>map.invalidateSize(),50);drawChart()}};
+ invalidate(){if(map)setTimeout(()=>map.invalidateSize(),50);drawChart()},
+ isDef,
+ cond(id){const m=S.meras.find(x=>x.id===id)||selLoc();if(!m)return null;const w=prep(W[key(m)]);if(!w)return null;const i=nowI(w);
+  return{p:Math.round(w.p[i]),dp:Math.round(w.sc[i].dp*10)/10,ws:Math.round(w.ws[i]),wd:Math.round(w.wd[i]),tmp:Math.round(w.tmp[i]),sc:w.sc[i].v,ay:phaseName(moonIll(Date.now()).p)}},
+ addCatch(c){S.catches.unshift(c);save();renderCatches();drawMap()}};
 initMap();renderAll();load(false);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{for(const k in W)delete W[k].ok;renderAll();load(false)},5*6e4);
@@ -665,7 +757,7 @@ setInterval(()=>{for(const k in W)delete W[k].ok;renderAll();load(false)},5*6e4)
 {
 const $=s=>document.querySelector(s),MD=window.MD,cfg=window.FIREBASE_CONFIG;
 const unlock=()=>{document.body.classList.remove('locked');$('#gate').hidden=true;MD.invalidate()};
-if(!cfg||!cfg.apiKey||!window.firebase){unlock()}
+if(!cfg||!cfg.apiKey||!window.firebase){unlock();$('#pf').hidden=true;$('#posts').innerHTML='<p class="mut">Paylaşımlar için üyelik sistemi gerekiyor.</p>'}
 else{
  firebase.initializeApp(cfg);
  const auth=firebase.auth(),db=firebase.firestore();
@@ -724,7 +816,7 @@ else{
  function flush(){if(!uid||!MD.onSave)return;clearTimeout(tMain);clearTimeout(tTrack);tTrack=null;pushMain().catch(()=>{});pushTrack().catch(()=>{})}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 
- function showAcct(u){$('#acct').hidden=false;$('#acctBtn').hidden=false;$('#aName').textContent=u.displayName||'Balıkçı';$('#aMail').textContent=u.email||'';
+ function showAcct(u){$('#acct').hidden=false;$('#acctBtn').hidden=false;$('#navAcct').hidden=false;$('#aName').textContent=u.displayName||'Balıkçı';$('#aMail').textContent=u.email||'';
   const pwUser=u.providerData.some(p=>p.providerId==='password');$('#aVer').hidden=!(pwUser&&!u.emailVerified)}
  $('#aVerGo').onclick=async()=>{try{await auth.currentUser.sendEmailVerification();MD.toast('Doğrulama e-postası gönderildi')}catch(x){MD.toast(msg(x))}};
  $('#aOut').onclick=async()=>{flush();await new Promise(r=>setTimeout(r,600));await auth.signOut();MD.toast('Çıkış yapıldı')};
@@ -743,16 +835,67 @@ else{
  $('#aReGo').onclick=async()=>{const u=auth.currentUser;
   try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('#aPw').value));$('#aPw').value='';await doDelete()}catch(x){MD.toast(msg(x))}};
 
+ /* Mera paylaşımları */
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const ADMIN='enginpeksen71@gmail.com',isAdmin=()=>{const u=auth.currentUser;return!!(u&&u.email===ADMIN&&u.emailVerified)};
+ let unsub=null,posts=[],pf='all',foto=null;const parm=new Set();
+ const pErr=t=>{$('#pErr').textContent=t||''};
+ const num=x=>Number.isFinite(+x)?+x:null;
+ function ago(d){const s=(Date.now()-d)/1000;if(s<90)return'az önce';if(s<3600)return Math.round(s/60)+' dk önce';if(s<86400)return Math.round(s/3600)+' sa önce';
+  return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
+ function pMeraOpts(){const s=MD.get(),cur=$('#pMera').value;$('#pMera').innerHTML=s.meras.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'<option value="diger">Diğer</option>';
+  $('#pMera').value=cur||(s.sel&&s.sel!=='here'?s.sel:'diger');if(!$('#pMera').value)$('#pMera').value='diger'}
+ function renderPosts(){
+  const defs=MD.get().meras.filter(m=>MD.isDef(m.id));
+  $('#pFilter').innerHTML=[['all','Tümü'],...defs.map(m=>[m.id,m.name])].map(([k,n])=>`<button type="button" data-f="${esc(k)}" aria-pressed="${pf===k}">${esc(n)}</button>`).join('');
+  const list=posts.filter(p=>pf==='all'||p.meraId===pf),me=auth.currentUser;
+  $('#posts').innerHTML=list.length?list.map(p=>{const t=p.t&&p.t.toDate?p.t.toDate():new Date(),mine=me&&(p.uid===me.uid||isAdmin());
+   const img=typeof p.foto==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.foto)?`<img src="${p.foto}" alt="${esc(p.tur)}, ${esc(p.mera)}" loading="lazy">`:'';
+   const w=p.wx||{},wx=num(w.p)!=null?`Basınç ${num(w.p)} hPa (${num(w.dp)>0?'+':''}${num(w.dp)??0}/3 sa) · rüzgâr ${num(w.ws)??'–'} km/sa · ${esc(w.ay||'')} · puan ${num(w.sc)??'–'}`:'';
+   return`<article class="post">${img}<div class="pb"><div class="who"><b>${esc(p.name||'Balıkçı')}</b><span class="mut">${esc(ago(t))}</span></div>
+    <div class="tg"><span>${esc(p.mera)}</span><span>${esc(p.tur)}${p.boy?' · '+esc(p.boy)+' cm':''}</span>${p.tek?`<span>${esc(p.tek)}</span>`:''}</div>
+    ${p.yem?`<p><b>Sahte:</b> ${esc(p.yem)}</p>`:''}${p.not?`<p>${esc(p.not)}</p>`:''}${wx?`<p class="wx">${wx}</p>`:''}
+    ${mine?`<div><button type="button" class="btn ghost" data-del="${esc(p.id)}" style="min-height:36px">${parm.has(p.id)?'Emin misin? Sil':'Sil'}</button></div>`:''}</div></article>`}).join('')
+   :'<p class="mut">Bu merada henüz paylaşım yok. İlk avı sen paylaş!</p>'}
+ $('#pFilter').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;pf=b.dataset.f;renderPosts()});
+ $('#posts').addEventListener('click',async e=>{const b=e.target.closest('button[data-del]');if(!b)return;const id=b.dataset.del;
+  if(!parm.has(id)){parm.add(id);setTimeout(()=>{parm.delete(id);renderPosts()},4000);renderPosts();return}
+  parm.delete(id);try{await db.collection('posts').doc(id).delete();MD.toast('Paylaşım silindi')}catch(x){MD.toast(msg(x))}});
+ async function shrink(file){
+  const url=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Fotoğraf açılamadı'));i.src=url});
+  let mx=1000,d='';for(let k=0;k<4;k++){const r=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*r),h=Math.round(img.naturalHeight*r);
+   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+   for(let q=.75;q>=.4;q-=.1){d=c.toDataURL('image/jpeg',q);if(d.length<240000)break}if(d.length<240000)break;mx=Math.round(mx*.75)}
+  URL.revokeObjectURL(url);if(d.length>=240000)throw new Error('Fotoğraf çok büyük');return d}
+ $('#pFoto').addEventListener('change',async e=>{const f=e.target.files[0];foto=null;$('#pPrev').hidden=true;if(!f)return;
+  try{foto=await shrink(f);$('#pPrev').innerHTML=`<img src="${foto}" alt="Seçilen fotoğraf"><button type="button" id="pFotoX">Kaldır</button>`;$('#pPrev').hidden=false}catch(x){pErr(x.message)}});
+ $('#pPrev').addEventListener('click',e=>{if(e.target.id!=='pFotoX')return;foto=null;$('#pFoto').value='';$('#pPrev').hidden=true});
+ $('#pf').addEventListener('submit',async e=>{e.preventDefault();pErr('');const u=auth.currentUser;if(!u)return;
+  const mid=$('#pMera').value,m=MD.get().meras.find(x=>x.id===mid);
+  const doc={uid:u.uid,name:(u.displayName||'Balıkçı').slice(0,60),meraId:mid,mera:(m?m.name:'Diğer').slice(0,80),tur:$('#pTur').value,tek:$('#pTek').value,
+   boy:$('#pBoy').value.trim().replace(',','.').slice(0,6),yem:$('#pYem').value.trim().slice(0,80),not:$('#pNot').value.trim().slice(0,500),t:firebase.firestore.FieldValue.serverTimestamp()};
+  if(!doc.yem&&!doc.not&&!foto){pErr('Sahte yem, not ya da fotoğraftan en az birini ekle.');return}
+  const wx=MD.cond(mid);if(wx)doc.wx=wx;if(foto)doc.foto=foto;
+  $('#pGo').disabled=true;$('#pGo').textContent='Paylaşılıyor…';
+  try{await db.collection('posts').add(doc);
+   if($('#pDefter').checked)MD.addCatch({id:Date.now().toString(36),t:Date.now(),tur:doc.tur,boy:doc.boy,kg:'',yem:doc.yem,not:doc.not,mera:doc.mera,src:'mera',lat:m?m.lat:null,lng:m?m.lng:null,ay:wx?wx.ay:'',wx:wx||null});
+   ['#pBoy','#pYem','#pNot','#pFoto'].forEach(s=>$(s).value='');foto=null;$('#pPrev').hidden=true;pf='all';MD.toast('Paylaşıldı, rastgele gelsin!')}
+  catch(x){pErr(msg(x))}finally{$('#pGo').disabled=false;$('#pGo').textContent='Paylaş'}});
+ function startPosts(){pMeraOpts();if(unsub)return;
+  unsub=db.collection('posts').orderBy('t','desc').limit(60).onSnapshot(sn=>{posts=sn.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));renderPosts()},
+   err=>{$('#posts').innerHTML='<p class="warn">Paylaşımlar yüklenemedi: '+esc(msg(err))+'</p>'})}
+ function stopPosts(){if(unsub){unsub();unsub=null}posts=[]}
+
  /* Oturum durumu */
  auth.onAuthStateChanged(async u=>{
   $('#gWait').hidden=true;$('#gMain').hidden=false;
-  if(!u){uid=null;MD.onSave=null;MD.stopTrack();$('#acct').hidden=true;$('#acctBtn').hidden=true;
-   document.body.classList.add('locked');$('#gate').hidden=false;MD.use(KEY+'.misafir',MD.fresh());return}
+  if(!u){uid=null;MD.onSave=null;MD.stopTrack();$('#acct').hidden=true;$('#acctBtn').hidden=true;$('#navAcct').hidden=true;
+   document.body.classList.add('locked');$('#gate').hidden=false;stopPosts();MD.use(KEY+'.misafir',MD.fresh());return}
   uid=u.uid;lastMain='';lastTrackLen=-1;const lk=KEY+'.'+uid;
-  MD.use(lk,MD.local(lk)||MD.deviceData()||MD.fresh());unlock();showAcct(u);
+  MD.use(lk,MD.local(lk)||MD.deviceData()||MD.fresh());unlock();showAcct(u);startPosts();
   try{const[m,t]=await Promise.all([mainRef().get(),trackRef().get()]);
    if(m.exists&&m.data().data){const d=JSON.parse(m.data().data),tr=t.exists&&t.data().pts?JSON.parse(t.data().pts):[],loc=MD.get().track;
-    d.track=loc.length>tr.length?loc:tr;MD.use(lk,d);lastMain=pack(MD.get());lastTrackLen=tr.length;if(loc.length>tr.length)pushTrack(true).catch(syncErr);syncMsg()}
+    d.track=loc.length>tr.length?loc:tr;MD.use(lk,d);lastMain=m.data().data;lastTrackLen=tr.length;pushMain().catch(syncErr);pMeraOpts();if(loc.length>tr.length)pushTrack(true).catch(syncErr);syncMsg()}
    else{await pushMain();await pushTrack(true)}
   }catch(x){syncErr(x)}
   MD.onSave=onSave});
