@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mera Defteri Ankara</title>
+<meta name="description" content="Ankara ve çevre illerin balık meraları için rüzgâr, basınç, ay evresi, solunar av saatleri ve konum takibi.">
+<meta name="theme-color" content="#0f3a37">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+/* VOICE: saha defteri; kısa, net, doğrudan
+   IDEA: balıkçının su geçirmez mera defteri + iskele barometresi
+   PICTURE: büyük av puanı göstergesi, altında 3 günlük saat saat puan şeridi
+   COLOUR: derin göl yeşili-mavisi, firetiger turuncusu vurgu
+   TYPE: Barlow Condensed başlık, Barlow metin; LAYOUT: şimdi > şerit > takvim > meralar > harita > defter */
+:root{color-scheme:light dark;--bg:light-dark(#eef2ef,#0d1514);--card:light-dark(#fff,#15201e);--ink:light-dark(#122120,#e5eeeb);--mut:light-dark(#566664,#93a5a1);--line:light-dark(#d3ddd9,#28352f);--lake:light-dark(#156460,#3db2a6);--lake2:light-dark(#9cc9c3,#2b6e67);--fire:#ff5a1f;--hero:#0f3a37}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:30px;margin-bottom:6px}h3{font-size:19px;font-weight:600}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,14px)}.wrap{max-width:1240px;margin:0 auto}
+.note,.mut{color:var(--mut);font-size:14px;margin:4px 0 14px}
+button,.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--lake);color:#fff;cursor:pointer}
+.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+input,select,textarea{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#e8f3f0}
+.hero .mut,.hero .note{color:#a9c7c1}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.top h1{font-size:clamp(36px,5vw,52px)}
+.pick{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.pick select{width:auto;min-width:220px;background:#173f3c;color:#fff;border-color:#2f6460}
+.pick .btn{background:var(--fire)}
+.status{font-size:14px;color:#ffd2bf;margin:0 0 12px;min-height:1em}
+.ban{background:#ff5a1f;color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;margin:0 0 12px}
+.ban.soft{background:#173f3c;color:#ffd2bf;font-weight:500}
+.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:18px}
+@media(max-width:860px){.now{grid-template-columns:minmax(0,1fr)}}
+.scorebox{background:#0b2b29;border-radius:16px;padding:18px}
+.gauge{position:relative;max-width:320px;margin:0 auto}
+.gauge svg{width:100%;display:block}
+.gnum{position:absolute;left:0;right:0;bottom:4px;text-align:center}
+.gnum b{font:700 64px/1 "Barlow Condensed",sans-serif}.gnum span{color:#a9c7c1}
+.glabel{text-align:center;font:600 22px "Barlow Condensed",sans-serif;margin:6px 0 12px}
+.parts{display:grid;gap:5px;font-size:13px;margin-bottom:14px}
+.parts div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center}
+.parts i{display:block;height:8px;border-radius:4px;background:#1d4d49}.parts i b{display:block;height:100%;border-radius:4px;background:var(--fire)}
+.parts span:last-child{text-align:right;white-space:nowrap}
+.wins{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wins li{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;border-top:1px solid #23524e;padding-top:8px}
+.wins time{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap}
+.wins em{font-style:normal;font-weight:600;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:#14463f33;border:1px solid #2a5e59;border-radius:16px;padding:16px;position:relative}
+.card .big{font:700 44px/1 "Barlow Condensed",sans-serif;margin:8px 0 6px}
+.card .big small{font-size:18px;font-weight:600;color:#a9c7c1}
+.card p{margin:4px 0;font-size:15px}
+.card .tip{margin-top:10px;font-size:14px;color:#ffd2bf}
+.arrow{position:absolute;right:14px;top:14px;width:62px;height:62px}
+.arrow circle{fill:none;stroke:#2f6460}.arrow path{fill:var(--fire)}
+.spark{width:100%;height:56px;display:block;margin-top:6px}
+.moonsvg{position:absolute;right:14px;top:14px;width:62px;height:62px}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:15px;margin-top:8px}
+.kv b{font-weight:600;white-space:nowrap}
+</style>
+<section class="band hero">
+<div class="wrap">
+  <div class="top">
+    <div><h1>Mera Defteri Ankara</h1><p class="mut" style="margin:6px 0 0">Ankara ve çevre illerin meraları: rüzgâr, basınç, ay, av saatleri</p></div>
+    <div class="pick">
+      <label style="color:#a9c7c1">Mera<select id="sel"></select></label>
+      <button id="refresh" class="btn">Yenile</button>
+      <a id="windy" class="btn ghost" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:#fff">Windy'de aç</a>
+    </div>
+  </div>
+  <p id="ban" class="ban" hidden></p>
+  <p id="status" class="status"></p>
+  <div class="now">
+    <div class="scorebox">
+      <div class="gauge"><svg id="gauge" viewBox="0 0 200 112"></svg><div class="gnum"><b id="nowScore">–</b><span>/100</span></div></div>
+      <p id="nowLabel" class="glabel">Veri bekleniyor</p>
+      <div id="parts" class="parts"></div>
+      <h3 style="margin-bottom:6px">Sıradaki av saatleri</h3>
+      <ul id="wins" class="wins"></ul>
+    </div>
+    <div class="cards">
+      <article class="card" id="cWind"><h3>Rüzgâr</h3><p class="mut">Veri bekleniyor</p></article>
+      <article class="card" id="cPres"><h3>Basınç</h3><p class="mut">Veri bekleniyor</p></article>
+      <article class="card" id="cMoon"></article>
+      <article class="card" id="cSun"></article>
+    </div>
+  </div>
+</div>
+</section>
+
+<style>
+.fig{position:relative;min-height:320px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#chart .night{fill:light-dark(#dfe8e5,#0a1110)}#chart .grid{stroke:var(--line)}#chart .day{stroke:var(--mut);stroke-dasharray:2 3}
+#chart .ax{font:12px Barlow,sans-serif;fill:var(--mut)}#chart .ax.b{font-weight:600;fill:var(--ink)}
+#chart .major{fill:var(--fire)}#chart .minor{fill:#ffb08f}
+#chart .s4{fill:var(--fire)}#chart .s3{fill:var(--lake)}#chart .s2{fill:var(--lake2)}#chart .s1{fill:light-dark(#c4cfcc,#36433f)}
+#chart .pline{fill:none;stroke:var(--ink);stroke-width:1.6}#chart .now{stroke:var(--fire);stroke-width:2}#chart .nowt{fill:var(--fire);font-weight:600}
+.tipbox{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:8px;line-height:1.35;top:8px;display:none;white-space:nowrap;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:10px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Önümüzdeki 3 gün, saat saat</h2>
+  <p class="note">Çubuğa dokun ya da üzerine gel; o saatin puanı, rüzgârı ve basıncı görünür.</p>
+  <div class="fig" id="chartFig"><svg id="chart"></svg><div class="tipbox" id="tip"></div></div>
+  <div class="legend"><span><i style="background:var(--fire)"></i>Büyük solunar periyot / puan 75+</span><span><i style="background:#ffb08f"></i>Küçük periyot</span><span><i style="background:var(--lake)"></i>Puan 55–74</span><span><i style="background:var(--lake2)"></i>35–54</span><span><i style="background:light-dark(#dfe8e5,#0a1110);border:1px solid var(--line)"></i>Gece</span><span>Alt çizgi: basınç</span></div>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td b{font-weight:600}td time{white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Solunar takvim</h2>
+  <p class="note">Büyük periyot: ay tepedeyken ve ayağın altındayken, 2'şer saat. Küçük periyot: ay doğarken ve batarken, 1'er saat. Saatler seçili meranın konumuna göre hesaplanıyor.</p>
+  <div class="scroll"><table id="sol" class="stack"></table></div>
+</div></section>
+
+<style>
+.meras{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.mera{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px}
+.mera.on{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire) inset}
+.mera .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.mera .sc{font:700 34px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.mera p{margin:0;font-size:14px}.mera .row button{min-height:38px;padding:0 12px;font-size:14px}
+.warn{color:#c2410c;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{min-height:40px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:#fff}
+.il{display:inline-block;font-size:12px;font-weight:600;color:var(--lake);border:1px solid currentColor;border-radius:999px;padding:0 8px;margin-bottom:4px}
+.mera a.btn{display:inline-flex;align-items:center;text-decoration:none;min-height:38px;padding:0 12px;font-size:14px}
+.mform{background:var(--card);border:1.5px solid var(--fire);border-radius:14px;padding:16px;display:grid;gap:10px;margin-top:14px;max-width:560px}
+.mform[hidden]{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Meraları karşılaştır</h2>
+  <p class="note">Sıralama önümüzdeki 24 saatin en iyi 2 saatlik penceresine göre. Haritada işaretçiyi sürükleyerek konumu düzeltebilirsin. Mesafeler kuş uçuşu.</p>
+  <div id="chips" class="chips" role="group" aria-label="İle göre süz"></div>
+  <div id="meras" class="meras"></div>
+  <div class="row" style="margin-top:14px"><button id="addMera">Yeni mera ekle</button></div>
+  <form id="mf" class="mform" hidden>
+    <h3 id="mfT">Yeni mera</h3>
+    <div class="two"><label>Ad<input id="mfName" maxlength="60" required></label><label>İl<select id="mfIl"><option>Ankara</option><option>Kırıkkale</option><option>Kırşehir</option><option>Eskişehir</option><option>Bolu</option><option>Çankırı</option><option>Çorum</option><option>Yozgat</option><option>Konya</option><option>Aksaray</option><option>Diğer</option></select></label></div>
+    <div class="two"><label>Enlem<input id="mfLat" inputmode="decimal" required placeholder="40.388"></label><label>Boylam<input id="mfLng" inputmode="decimal" required placeholder="32.382"></label></div>
+    <p class="mut" style="margin:0">Google Haritalar'dan kopyaladığın "40.388, 32.382" gibi bir koordinatı Enlem kutusuna yapıştırman yeter.</p>
+    <label>Not (tür, kıyı, yem)<input id="mfNote" maxlength="160"></label>
+    <div class="row"><button type="button" id="mfGps" class="btn ghost">Konumumu kullan</button><button type="button" id="mfX" class="btn ghost">Vazgeç</button><button>Kaydet</button></div>
+  </form>
+</div></section>
+
+<style>
+.tgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+#map{height:460px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+@media(max-width:600px){#map{height:360px}}
+.tpanel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start}
+.tpanel .btn.on,#trk.on{background:var(--fire)}
+.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px;margin:0}
+.stats dt{color:var(--mut)}.stats dd{margin:0;font-weight:600}
+.pin{width:18px!important;height:18px!important;border-radius:50%;background:var(--lake);border:3px solid #fff;box-shadow:0 1px 4px #0008}
+.pin.sel{background:var(--fire)}
+.pin span{position:absolute;left:20px;top:-4px;white-space:nowrap;background:#000a;color:#fff;font:600 12px Barlow,sans-serif;padding:2px 6px;border-radius:5px}
+.mepin{width:16px!important;height:16px!important;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px #2563eb44}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Harita ve konum takibi</h2>
+  <p class="note">Takibi başlatınca konumun, gittiğin iz, en yakın mera ve seçili meraya mesafe ile yön canlı görünür. Ekran açık kalır.</p>
+  <div class="tgrid">
+    <div id="map"></div>
+    <div class="tpanel">
+      <div class="row"><button id="trk">Takibi başlat</button><button id="center" class="btn ghost">Beni ortala</button></div>
+      <dl class="stats" id="tstats"></dl>
+      <div class="row"><button id="hereMera" class="btn ghost">Buradan mera kaydet</button><button id="mapAdd" class="btn ghost">Haritada işaretle</button></div>
+      <div class="row"><button id="gpx" class="btn ghost">İzi GPX indir</button><button id="clrTrk" class="btn ghost">İzi sil</button></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.cf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;align-items:end}
+.clist{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.clist li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.clist .w{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.clist b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Av defteri</h2>
+  <p class="note">Balığı kaydettiğin an konum ile o saatin basınç, rüzgâr, ay evresi ve puanı da kayda geçer. Zamanla hangi koşulda tuttuğun ortaya çıkar.</p>
+  <form id="cf" class="cf">
+    <label>Tür<select id="cTur"><option>Levrek (tatlısu)</option><option>Sazan</option><option>Turna</option><option>Sudak</option><option>Tatlısu kefali</option><option>Alabalık</option><option>Yayın</option><option>Diğer</option></select></label>
+    <label>Boy (cm)<input id="cBoy" inputmode="decimal"></label>
+    <label>Ağırlık (g)<input id="cKg" inputmode="decimal"></label>
+    <label>Yem / sahte<input id="cYem" maxlength="60" placeholder="3 g jig, firetiger"></label>
+    <label>Not<input id="cNot" maxlength="120"></label>
+    <button>Avı kaydet</button>
+  </form>
+  <ul id="clist" class="clist"></ul>
+</div></section>
+
+<style>
+.foot{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.foot p{max-width:70ch}
+</style>
+<footer class="band foot"><div class="wrap">
+  <h3 style="color:var(--ink);margin-bottom:8px">Puan nasıl hesaplanıyor</h3>
+  <p>Basınç eğilimi 25 puan (son 3 saatte yavaş düşüş en iyisi, sabit iyi, hızlı yükseliş zayıf), rüzgâr 20 puan (8–20 km/sa en iyisi), solunar periyot 25 puan, ışık 20 puan (şafak ve akşam alacakaranlığı en iyisi), ay evresi 10 puan (yeni ay ve dolunaya yakın günler). Yağış ve sert hamle puandan düşülür. Bu bir yol gösterici; kendi av defterin zamanla daha iyi öğretir.</p>
+  <p>Hava verisi: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), saatlik tahmin, 30 dakikada bir yenilenir. Güneş ve ay hesapları cihazda yapılır, internet olmadan da çalışır. Harita: © OpenStreetMap katkıcıları; uydu görüntüsü Esri. Meralar, avlar ve iz yalnızca bu cihazda saklanır.</p>
+  <p>Av yasağı ve boy sınırları için Tarım ve Orman Bakanlığı'nın amatör balıkçılık tebliğine ve il müdürlüğü kararlarına bak. Baraj gölü kıyılarında ve Kızılırmak'ta su seviyesi aniden değişebilir. <a href="gizlilik.html">Gizlilik politikası</a></p>
+  <div class="row"><button id="exp" class="btn ghost">Yedek al (JSON)</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink)">Yedekten yükle<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
+</div></footer>
+<div id="toast" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;display:none;z-index:2000"></div>
+
+<script src="lib/leaflet.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(x,d=0)=>x==null||isNaN(x)?'–':(+x).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const sgn=(x,d=1)=>(x>0.05?'+':x<-0.05?'−':'±')+nf(Math.abs(x),d);
+const hm=ms=>ms==null?'–':new Date(ms).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const dayS=ms=>new Date(ms).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'short'});
+const mid=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
+const KEY='meraDefteriAnkara.v2',H1=36e5,DAY=864e5,KIZILAY={lat:39.9208,lng:32.8541};
+const DEF={meras:[
+ {id:'m1',il:'Ankara',name:'Çamlıdere Barajı (bent)',lat:40.388,lng:32.3824,note:'Levrek yoğun; sazan için bent tarafı'},
+ {id:'m2',il:'Ankara',name:'Kurtboğazı Barajı',lat:40.2697,lng:32.7006,note:'Kazan; mesire alanı tarafı'},
+ {id:'m3',il:'Ankara',name:'Eğrekkaya Barajı',lat:40.37,lng:32.71,note:'Kızılcahamam',approx:true},
+ {id:'m4',il:'Ankara',name:'Asartepe Barajı',lat:40.1448,lng:32.3863,note:'Ayaş'},
+ {id:'m5',il:'Ankara',name:'Çanıllı Göleti',lat:40.167,lng:32.417,note:'Ayaş; mahalle koordinatı',approx:true},
+ {id:'m6',il:'Ankara',name:'Mogan Gölü',lat:39.767,lng:32.8,note:'Gölbaşı; özel çevre koruma bölgesi, kurallara dikkat'},
+ {id:'m7',il:'Ankara',name:'Eymir Gölü',lat:39.8242,lng:32.8289,note:'ODTÜ arazisi; olta kurallarını kontrol et'},
+ {id:'m8',il:'Ankara',name:'Sarıyar Barajı (bent)',lat:40.0398,lng:31.4143,note:'Nallıhan; Sakarya Nehri üzerinde'},
+ {id:'m9',il:'Ankara',name:'Kesikköprü Barajı',lat:39.3953,lng:33.421,note:'Bala; Kızılırmak üzerinde'},
+ {id:'m10',il:'Kırşehir',name:'Hirfanlı Barajı (bent)',lat:39.2723,lng:33.5188,note:'Kızılırmak; iri yayın balıklarıyla bilinir'},
+ {id:'m11',il:'Kırıkkale',name:'Kapulukaya Barajı (bent)',lat:39.7301,lng:33.4833,note:'Kızılırmak üzerinde'},
+ {id:'m12',il:'Kırıkkale',name:'Köprüköy, Kızılırmak',lat:39.583,lng:33.433,note:'Keskin; köy koordinatı',approx:true,river:true},
+ {id:'m13',il:'Eskişehir',name:'Gökçekaya Barajı (bent)',lat:40.0328,lng:31.0164,note:'Alpu; Sakarya Nehri üzerinde'},
+ {id:'m14',il:'Bolu',name:'Gölköy Barajı',lat:40.6952,lng:31.5325,note:'Bolu merkez'},
+ {id:'m15',il:'Çorum',name:'Obruk Barajı (bent)',lat:40.7703,lng:34.7881,note:'Dodurga; Kızılırmak üzerinde'},
+ {id:'m16',il:'Yozgat',name:'Süreyyabey Barajı',lat:40.0438,lng:35.549,note:'Çekerek Irmağı üzerinde'}
+],sel:'m1',il:'Tümü',catches:[],track:[]};
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.meras))S=JSON.parse(JSON.stringify(DEF));
+S.catches=S.catches||[];S.track=S.track||[];S.il=S.il||'Tümü';
+const windyUrl=l=>{const a=(+l.lat).toFixed(3),b=(+l.lng).toFixed(3);return`https://www.windy.com/${a}/${b}?${a},${b},10`};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let W={};try{W=JSON.parse(localStorage.getItem(KEY+'.wx'))||{}}catch(e){}
+for(const k in W)delete W[k].ok;
+let me=null,CUR=null;
+
+/* ---------- Güneş ve ay (SunCalc yöntemi) ---------- */
+const rad=Math.PI/180,E=rad*23.4397;
+const toDays=ms=>ms/DAY-0.5+2440588-2451545;
+const RA=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(E)-Math.tan(b)*Math.sin(E),Math.cos(l));
+const DEC=(l,b)=>Math.asin(Math.sin(b)*Math.cos(E)+Math.cos(b)*Math.sin(E)*Math.sin(l));
+const ALT=(H,phi,dec)=>Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H));
+const SID=(d,lw)=>rad*(280.16+360.9856235*d)-lw;
+function sunC(d){const M=rad*(357.5291+0.98560028*d),C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI;return{dec:DEC(L,0),ra:RA(L,0)}}
+function moonC(d){const L=rad*(218.316+13.176396*d),M=rad*(134.963+13.064993*d),F=rad*(93.272+13.22935*d),l=L+rad*6.289*Math.sin(M),b=rad*5.128*Math.sin(F);return{ra:RA(l,b),dec:DEC(l,b),dist:385001-20905*Math.cos(M)}}
+function sunAlt(ms,lat,lng){const d=toDays(ms),c=sunC(d);return ALT(SID(d,-lng*rad)-c.ra,lat*rad,c.dec)/rad}
+function moonAlt(ms,lat,lng){const d=toDays(ms),c=moonC(d);let h=ALT(SID(d,-lng*rad)-c.ra,lat*rad,c.dec);const z=Math.max(h,0);h+=0.0002967/Math.tan(z+0.00312536/(z+0.08901179));return h/rad}
+function moonIll(ms){const d=toDays(ms),s=sunC(d),m=moonC(d),sd=149598000;
+ const phi=Math.acos(Math.sin(s.dec)*Math.sin(m.dec)+Math.cos(s.dec)*Math.cos(m.dec)*Math.cos(s.ra-m.ra));
+ const inc=Math.atan2(sd*Math.sin(phi),m.dist-sd*Math.cos(phi));
+ const ang=Math.atan2(Math.cos(s.dec)*Math.sin(s.ra-m.ra),Math.sin(s.dec)*Math.cos(m.dec)-Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra-m.ra));
+ return{f:(1+Math.cos(inc))/2,p:0.5+0.5*inc*(ang<0?-1:1)/Math.PI}}
+const PN=['Yeni ay','Büyüyen hilal','İlk dördün','Büyüyen şişkin ay','Dolunay','Küçülen şişkin ay','Son dördün','Küçülen hilal'];
+const phaseName=p=>PN[Math.round(p*8)%8];
+const dayCache=new Map();
+function dayEv(lat,lng,d0){
+ const k=lat.toFixed(3)+','+lng.toFixed(3)+','+d0;if(dayCache.has(k))return dayCache.get(k);
+ const st=3e5,N=Math.round((mid(d0+DAY+2*H1)-d0)/st),sa=[],ma=[];
+ for(let i=0;i<=N;i++){const t=d0+i*st;sa.push(sunAlt(t,lat,lng));ma.push(moonAlt(t,lat,lng))}
+ const cross=(a,th)=>{const up=[],dn=[];for(let i=1;i<a.length;i++){const x=a[i-1]-th,y=a[i]-th;if((x<0)!==(y<0)){const t=d0+(i-1+x/(x-y))*st;(y>=0?up:dn).push(t)}}return{up,dn}};
+ const ext=(a,mx)=>{for(let i=1;i<a.length-1;i++){if(mx?(a[i]>=a[i-1]&&a[i]>a[i+1]):(a[i]<=a[i-1]&&a[i]<a[i+1]))return d0+i*st}return null};
+ const s=cross(sa,-0.833),c=cross(sa,-6),m=cross(ma,0.133);
+ const ev={d0,rise:s.up[0],set:s.dn[0],dawn:c.up[0],dusk:c.dn[0],mrise:m.up[0],mset:m.dn[0],transit:ext(ma,1),under:ext(ma,0),per:[]};
+ if(ev.transit)ev.per.push({k:'major',a:ev.transit-H1,b:ev.transit+H1,lab:'Ay tepede'});
+ if(ev.under)ev.per.push({k:'major',a:ev.under-H1,b:ev.under+H1,lab:'Ay ayak altında'});
+ if(ev.mrise)ev.per.push({k:'minor',a:ev.mrise-H1/2,b:ev.mrise+H1/2,lab:'Ay doğuşu'});
+ if(ev.mset)ev.per.push({k:'minor',a:ev.mset-H1/2,b:ev.mset+H1/2,lab:'Ay batışı'});
+ ev.per.sort((x,y)=>x.a-y.a);dayCache.set(k,ev);return ev}
+function days(from,to){const r=[],d=new Date(mid(from));while(d.getTime()<=to){r.push(d.getTime());d.setDate(d.getDate()+1)}return r}
+function nextPhases(from){let prev=moonIll(from).p,r={};for(let k=1;k<=24*32&&!(r.full&&r.nw);k++){const t=from+k*H1,p=moonIll(t).p;if(!r.full&&prev<0.5&&p>=0.5)r.full=t;if(!r.nw&&prev>0.8&&p<0.2)r.nw=t;prev=p}return r}
+
+/* ---------- Yön, mesafe ---------- */
+const D16=['K','KKD','KD','DKD','D','DGD','GD','GGD','G','GGB','GB','BGB','B','BKB','KB','KKB'];
+const d16=d=>D16[Math.round((((d%360)+360)%360)/22.5)%16];
+const c8=d=>Math.round((((d%360)+360)%360)/45)%8;
+const DL=['kuzey','kuzeydoğu','doğu','güneydoğu','güney','güneybatı','batı','kuzeybatı'];
+const DF=['Kuzeyden','Kuzeydoğudan','Doğudan','Güneydoğudan','Güneyden','Güneybatıdan','Batıdan','Kuzeybatıdan'];
+const WN=['Yıldız','Poyraz','Gündoğusu','Keşişleme','Kıble','Lodos','Günbatısı','Karayel'];
+function dist(a,b){const f1=a.lat*rad,f2=b.lat*rad,df=(b.lat-a.lat)*rad,dl=(b.lng-a.lng)*rad;const x=Math.sin(df/2)**2+Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;return 2*6371e3*Math.asin(Math.sqrt(x))}
+function brg(a,b){const f1=a.lat*rad,f2=b.lat*rad,dl=(b.lng-a.lng)*rad;return(Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl))/rad+360)%360}
+const fmtD=m=>m<1000?Math.round(m)+' m':nf(m/1000,m<10000?1:0)+' km';
+
+/* ---------- Hava ve puan ---------- */
+const key=l=>(+l.lat).toFixed(4)+','+(+l.lng).toFixed(4);
+function selLoc(){if(S.sel==='here'&&S.here)return{id:'here',name:'Bulunduğum yer',lat:S.here.lat,lng:S.here.lng};return S.meras.find(m=>m.id===S.sel)||S.meras[0]||null}
+function score(w,i){
+ const t=w.t[i],p=w.p[i],p3=w.p[i-3],dp=(p!=null&&p3!=null)?p-p3:0;
+ const ws=w.ws[i]??10,wg=w.wg[i]??0,pr=w.pr[i]??0,cl=w.cl[i]??50;
+ const ps=dp<=-2.5?8:dp<=-0.5?25:dp<0.5?18:dp<1.5?10:3;
+ const wsS=ws<3?10:ws<8?16:ws<20?20:ws<30?10:ws<40?4:0;
+ let so=0,sol='';for(const q of w.per){if(t+H1/2>=q.a&&t+H1/2<=q.b){const v=q.k==='major'?25:15;if(v>so){so=v;sol=q.lab}}else if(q.k==='major'&&t>=q.a-2*H1&&t<=q.b+H1&&so<8)so=8}
+ const sa=sunAlt(t+H1/2,w.lat,w.lng),li=sa>-6&&sa<8?20:sa>=8?(cl>70?14:8):6;
+ const ph=moonIll(t).p,dn=Math.min(ph,1-ph,Math.abs(ph-0.5))*29.53,mo=dn<=2?10:dn<=4?6:2;
+ let pen=0;if(pr>2)pen+=10;else if(pr>0.5)pen+=4;if(wg>50)pen+=15;else if(wg>35)pen+=6;
+ return{v:Math.max(0,Math.min(100,Math.round(ps+wsS+so+li+mo-pen))),dp,ps,wsS,so,li,mo,pen,sol,sa}}
+function prep(w){if(!w||!w.t||!w.t.length)return null;if(w.ok)return w;
+ w.per=[];for(const d of days(w.t[0]-DAY,w.t[w.t.length-1]+DAY))w.per.push(...dayEv(w.lat,w.lng,d).per);
+ w.sc=w.t.map((_,i)=>score(w,i));w.ok=true;return w}
+const nowI=w=>{let i=0;const n=Date.now();while(i+1<w.t.length&&w.t[i+1]<=n)i++;return i};
+function bestWin(w,from,hrs=24){let b=null;for(let i=from;i<Math.min(w.t.length-1,from+hrs-1);i++){const v=(w.sc[i].v+w.sc[i+1].v)/2;if(!b||v>b.v)b={i,v}}return b}
+const label=v=>v>=75?'Çok iyi':v>=60?'İyi':v>=45?'Orta':v>=30?'Zayıf':'Kötü';
+const cls=v=>v>=75?'s4':v>=55?'s3':v>=35?'s2':'s1';
+function trendTxt(dp){return dp<=-2.5?'Hızla düşüyor, cephe yaklaşıyor':dp<=-0.5?'Yavaş düşüyor, balık hareketlenir':dp<0.5?'Sabit':dp<1.5?'Yavaş yükseliyor':'Hızla yükseliyor, balık durgunlaşabilir'}
+
+async function load(force){
+ if(S.sel==='here'&&me&&(!S.here||dist(me,S.here)>3000)){S.here={lat:+me.lat.toFixed(4),lng:+me.lng.toFixed(4)};save()}
+ const locs=S.meras.map(m=>({lat:+m.lat,lng:+m.lng}));if(S.here)locs.push(S.here);
+ const need=locs.filter(l=>{const w=W[key(l)];return force||!w||Date.now()-w.at>30*6e4});
+ if(need.length){
+  status('Hava verisi alınıyor…');
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+need.map(l=>(+l.lat).toFixed(4)).join(',')+'&longitude='+need.map(l=>(+l.lng).toFixed(4)).join(',')+'&hourly=pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,precipitation,cloud_cover&past_days=1&forecast_days=4&wind_speed_unit=kmh&timeformat=unixtime&timezone=auto';
+  try{const r=await fetch(u);if(!r.ok)throw new Error('sunucu '+r.status);let j=await r.json();if(!Array.isArray(j))j=[j];
+   j.forEach((o,x)=>{const h=o.hourly,l=need[x];if(!h)return;W[key(l)]={lat:+l.lat,lng:+l.lng,at:Date.now(),t:h.time.map(s=>s*1000),p:h.pressure_msl,ws:h.wind_speed_10m,wd:h.wind_direction_10m,wg:h.wind_gusts_10m,tmp:h.temperature_2m,pr:h.precipitation,cl:h.cloud_cover}});
+   const keep=new Set(locs.map(key));for(const k in W)if(!keep.has(k))delete W[k];
+   try{const slim={};for(const k in W){const{lat,lng,at,t,p,ws,wd,wg,tmp,pr,cl}=W[k];slim[k]={lat,lng,at,t,p,ws,wd,wg,tmp,pr,cl}}localStorage.setItem(KEY+'.wx',JSON.stringify(slim))}catch(e){}
+   status('');
+  }catch(e){status('Hava verisi alınamadı ('+e.message+'). '+(Object.keys(W).length?'Son kaydedilen veri gösteriliyor.':'İnternet bağlantını kontrol et.'))}
+ }
+ renderAll();
+}
+function status(t){const w=CUR;$('#status').textContent=t||(w?'Hava verisi '+hm(w.at)+' itibarıyla · Open-Meteo':'')}
+
+/* ---------- Üst bölüm ---------- */
+function renderSel(){
+ const o=[];if(me||S.here)o.push(`<option value="here">Bulunduğum yer</option>`);
+ for(const il of ilList()){const g=S.meras.filter(m=>(m.il||'Diğer')===il);if(g.length)o.push(`<optgroup label="${esc(il)}">`+g.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+'</optgroup>')}
+ $('#sel').innerHTML=o.join('');$('#sel').value=S.sel;if($('#sel').value!==S.sel&&S.meras[0]){S.sel=S.meras[0].id;$('#sel').value=S.sel}}
+function gauge(v){const a=Math.PI*(1-(v??0)/100),x=100+80*Math.cos(a),y=100-80*Math.sin(a);
+ $('#gauge').innerHTML=`<path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#1d4d49" stroke-width="16" stroke-linecap="round"/>`+(v==null?'':`<path d="M20 100A80 80 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${v>=55?'#ff5a1f':'#3db2a6'}" stroke-width="16" stroke-linecap="round"/>`)}
+function renderHero(){
+ const L=selLoc(),w=CUR;
+ renderAstroCards(L);
+ const wl=$('#windy');if(L)wl.href=windyUrl(L);wl.style.display=L?'inline-flex':'none';
+ const td=new Date(),md=(td.getMonth()+1)*100+td.getDate(),ban=$('#ban');
+ if(md>=315&&md<=615){ban.hidden=false;ban.className='ban';ban.textContent='Av yasağı dönemi (15 Mart – 15 Haziran): iç sularda çoğu tür için avlanma yasak. İl müdürlüğü kararlarını kontrol et.'}
+ else if(md>=215&&md<315){ban.hidden=false;ban.className='ban soft';ban.textContent='15 Mart\'ta iç sularda av yasağı başlıyor (15 Haziran\'a kadar).'}
+ else ban.hidden=true;
+ if(!w){gauge(null);$('#nowScore').textContent='–';$('#nowLabel').textContent=L?'Veri bekleniyor':'Önce bir mera ekle';$('#parts').innerHTML='';$('#wins').innerHTML='';return}
+ const i=nowI(w),s=w.sc[i];gauge(s.v);$('#nowScore').textContent=s.v;$('#nowLabel').textContent=label(s.v)+(s.sol?' · '+s.sol:'');
+ const P=[['Basınç eğilimi',s.ps,25],['Rüzgâr',s.wsS,20],['Solunar',s.so,25],['Işık',s.li,20],['Ay evresi',s.mo,10]];
+ $('#parts').innerHTML=P.map(([n,v,m])=>`<div><span>${n}</span><i><b style="width:${v/m*100}%"></b></i><span>${v}/${m}</span></div>`).join('')+(s.pen?`<div><span>Yağış/hamle</span><i></i><span>−${s.pen}</span></div>`:'');
+ const li=[],b=bestWin(w,i);
+ if(b)li.push(`<li><time>${hm(w.t[b.i])}–${hm(w.t[b.i]+2*H1)}</time><span>En iyi pencere${mid(w.t[b.i])!==mid(Date.now())?' ('+dayS(w.t[b.i])+')':''}</span><em>${Math.round(b.v)}</em></li>`);
+ w.per.filter(q=>q.b>Date.now()).slice(0,3).forEach(q=>{const ix=w.t.findIndex(t=>t+H1/2>=q.a&&t+H1/2<=q.b);const v=ix<0?'':w.sc[ix].v;
+  li.push(`<li><time>${hm(q.a)}–${hm(q.b)}</time><span>${q.k==='major'?'Büyük':'Küçük'} periyot · ${q.lab}${mid(q.a)!==mid(Date.now())?' ('+dayS(q.a)+')':''}</span><em>${v}</em></li>`)});
+ $('#wins').innerHTML=li.join('');
+ const wd=w.wd[i],ws=w.ws[i],j=Math.min(i+6,w.t.length-1),k=c8(wd);
+ $('#cWind').innerHTML=`<h3>Rüzgâr</h3><svg class="arrow" viewBox="-24 -24 48 48"><circle r="22"/><g transform="rotate(${(wd+180)%360})"><path d="M0,-17 L8,8 L0,3 L-8,8Z"/></g></svg>
+ <div class="big">${nf(ws)} <small>km/sa</small></div><p>${DF[k]} esiyor · ${WN[k]}</p><p class="mut">Hamle ${nf(w.wg[i])} km/sa · 6 saat sonra ${nf(w.ws[j])} km/sa ${d16(w.wd[j])}</p>
+ <p class="tip">Rüzgârın vurduğu kıyı: <b>${DL[(k+4)%8]}</b> kıyısı. Yem balığı ve avcı balık çoğunlukla orada toplanır.</p>`;
+ const lo=Math.max(0,i-24),hi=Math.min(w.t.length-1,i+24),pv=[];for(let x=lo;x<=hi;x++)if(w.p[x]!=null)pv.push(w.p[x]);
+ const mn=Math.min(...pv)-0.5,mx=Math.max(...pv)+0.5,X=x=>(x-lo)/(hi-lo)*300,Y=v=>52-(v-mn)/(mx-mn)*46;
+ let d='';for(let x=lo;x<=hi;x++)if(w.p[x]!=null)d+=(d?'L':'M')+X(x).toFixed(1)+','+Y(w.p[x]).toFixed(1);
+ const d24=w.p[i-24]!=null?w.p[i]-w.p[i-24]:null;
+ $('#cPres').innerHTML=`<h3>Basınç</h3><div class="big">${nf(w.p[i])} <small>hPa</small></div><p>${trendTxt(s.dp)}</p><p class="mut">3 saatte ${sgn(s.dp)} hPa${d24==null?'':' · 24 saatte '+sgn(d24)+' hPa'} · ${nf(w.tmp[i])} °C</p>
+ <svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#ff5a1f" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="${X(i)}" x2="${X(i)}" y1="0" y2="56" stroke="#a9c7c1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg><p class="mut" style="font-size:12px">Son 24 saat · şimdi · sonraki 24 saat</p>`;
+}
+function moonSvg(f,p){const r=26,wax=p<0.5,rx=(r*Math.abs(2*f-1)).toFixed(1);
+ const o=wax?1:0,t=wax?(f>0.5?1:0):(f>0.5?0:1);
+ return`<svg class="moonsvg" viewBox="-30 -30 60 60"><circle r="${r}" fill="#0a1f1d" stroke="#2f6460"/><path d="M0,-${r} A${r},${r} 0 0 ${o} 0,${r} A${rx},${r} 0 0 ${t} 0,-${r}Z" fill="#f4ecd2"/></svg>`}
+function renderAstroCards(L){
+ if(!L){$('#cMoon').innerHTML='';$('#cSun').innerHTML='';return}
+ const n=Date.now(),m=moonIll(n),np=nextPhases(n),e=dayEv(L.lat,L.lng,mid(n));
+ $('#cMoon').innerHTML=`<h3>Ay</h3>${moonSvg(m.f,m.p)}<div class="big">%${nf(m.f*100)} <small>aydınlık</small></div><p>${phaseName(m.p)}</p>
+ <div class="kv"><span class="mut">Ay doğuşu</span><b>${hm(e.mrise)}</b><span class="mut">Ay batışı</span><b>${hm(e.mset)}</b><span class="mut">Dolunay</span><b>${np.full?dayS(np.full):'–'}</b><span class="mut">Yeni ay</span><b>${np.nw?dayS(np.nw):'–'}</b></div>`;
+ const len=e.rise&&e.set?e.set-e.rise:null;
+ $('#cSun').innerHTML=`<h3>Güneş ve ışık</h3><div class="big">${hm(e.rise)} <small>doğuş</small></div><p>Batış ${hm(e.set)}${len?' · gün '+Math.floor(len/H1)+' sa '+Math.round(len%H1/6e4)+' dk':''}</p>
+ <div class="kv"><span class="mut">Sabah alacası</span><b>${hm(e.dawn)}–${hm(e.rise&&e.rise+H1)}</b><span class="mut">Akşam alacası</span><b>${hm(e.set&&e.set-H1)}–${hm(e.dusk)}</b></div>
+ <p class="tip">Alaca saatlerinde avcı balık kıyıya yanaşır; spin ve LRF için en verimli ışık.</p>`}
+
+/* ---------- 3 günlük şerit ---------- */
+let geo=null;
+function drawChart(){const svg=$('#chart'),w=CUR;if(!w){svg.innerHTML='';geo=null;return}
+ const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
+ const i0=Math.max(3,nowI(w)-6),i1=Math.min(w.t.length-1,i0+78),n=i1-i0+1;
+ const pl=34,pr=8,top=22,scH=H*0.56,pT=top+scH+28,pH=H-pT-24,bw=(Wd-pl-pr)/n,X=i=>pl+(i-i0)*bw,T=t=>pl+(t-w.t[i0])/H1*bw;
+ let s='';
+ for(let i=i0;i<=i1;i++)if(w.sc[i].sa<-6)s+=`<rect x="${X(i).toFixed(1)}" y="${top}" width="${(bw+0.6).toFixed(1)}" height="${H-top-20}" class="night"/>`;
+ for(const g of[25,50,75,100]){const y=top+scH*(1-g/100);s+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y}" y2="${y}" class="grid"/><text x="${pl-5}" y="${y+4}" class="ax" text-anchor="end">${g}</text>`}
+ for(const q of w.per){const a=Math.max(q.a,w.t[i0]),b=Math.min(q.b,w.t[i1]+H1);if(b<=a)continue;s+=`<rect x="${T(a).toFixed(1)}" y="${top-16}" width="${(T(b)-T(a)).toFixed(1)}" height="8" rx="2" class="${q.k}"/>`}
+ for(let i=i0;i<=i1;i++){const v=w.sc[i].v,h=scH*v/100;s+=`<rect x="${(X(i)+bw*0.12).toFixed(1)}" y="${(top+scH-h).toFixed(1)}" width="${Math.max(1,bw*0.76).toFixed(1)}" height="${h.toFixed(1)}" rx="1" class="${cls(v)}"/>`}
+ const pv=[];for(let i=i0;i<=i1;i++)if(w.p[i]!=null)pv.push(w.p[i]);
+ if(pv.length){const lo=Math.floor(Math.min(...pv)-0.5),hi=Math.ceil(Math.max(...pv)+0.5),PY=v=>pT+pH*(1-(v-lo)/(hi-lo));let d='';
+  for(let i=i0;i<=i1;i++)if(w.p[i]!=null)d+=(d?'L':'M')+(X(i)+bw/2).toFixed(1)+','+PY(w.p[i]).toFixed(1);
+  s+=`<path d="${d}" class="pline"/><text x="${pl-5}" y="${pT+4}" class="ax" text-anchor="end">${hi}</text><text x="${pl-5}" y="${pT+pH+4}" class="ax" text-anchor="end">${lo}</text><text x="${pl+4}" y="${pT-8}" class="ax">Basınç (hPa)</text>`}
+ for(let i=i0;i<=i1;i++){const h=new Date(w.t[i]).getHours();
+  if(h===0)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${top-18}" y2="${H-18}" class="day"/><text x="${X(i)+4}" y="${H-4}" class="ax b">${esc(Wd<520?new Date(w.t[i]).toLocaleDateString('tr-TR',{weekday:'short'}):dayS(w.t[i]))}</text>`;
+  else if(h%6===0&&Wd>=520)s+=`<text x="${X(i)}" y="${H-4}" class="ax" text-anchor="middle">${String(h).padStart(2,'0')}</text>`}
+ const xn=T(Date.now());s+=`<line x1="${xn}" x2="${xn}" y1="${top-18}" y2="${H-18}" class="now"/><text x="${xn+4}" y="${top+12}" class="ax nowt">şimdi</text>`;
+ svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);svg.innerHTML=s;geo={i0,i1,bw,pl,Wd}}
+const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
+function tipAt(ev){const w=CUR,tip=$('#tip');if(!w||!geo)return;const r=$('#chart').getBoundingClientRect(),x=ev.clientX-r.left,i=geo.i0+Math.floor((x-geo.pl)/geo.bw);
+ if(i<geo.i0||i>geo.i1){tip.style.display='none';return}const s=w.sc[i];
+ tip.innerHTML=`<b>${esc(dayS(w.t[i]))} ${hm(w.t[i])}</b><br>Puan ${s.v} · ${label(s.v)}${s.sol?'<br>'+esc(s.sol):''}<br>Rüzgâr ${nf(w.ws[i])} km/sa ${d16(w.wd[i])}<br>Basınç ${nf(w.p[i])} hPa (${sgn(s.dp)}/3 sa)`;
+ tip.style.display='block';tip.style.left=Math.max(4,Math.min(x+12,r.width-tip.offsetWidth-4))+'px'}
+$('#chartFig').addEventListener('pointermove',tipAt);$('#chartFig').addEventListener('pointerdown',tipAt);
+$('#chartFig').addEventListener('pointerleave',()=>{$('#tip').style.display='none'});
+
+/* ---------- Solunar tablo ---------- */
+function renderSol(){const L=selLoc();if(!L){$('#sol').innerHTML='';return}
+ const rows=[0,1,2].map(k=>{const d=new Date(mid(Date.now()));d.setDate(d.getDate()+k);const e=dayEv(L.lat,L.lng,d.getTime()),m=moonIll(d.getTime()+12*H1);
+  const per=t=>e.per.filter(q=>q.k===t).map(q=>`<time>${hm(q.a)}–${hm(q.b)}</time> <span class="mut">${q.lab}</span>`).join('<br>')||'–';
+  return`<tr><td><b>${k===0?'Bugün':esc(dayS(d.getTime()))}</b></td><td>${per('major')}</td><td>${per('minor')}</td><td><time>${hm(e.mrise)}</time> / <time>${hm(e.mset)}</time></td><td><time>${hm(e.rise)}</time> / <time>${hm(e.set)}</time></td><td>${phaseName(m.p)}, %${nf(m.f*100)}</td></tr>`});
+ $('#sol').innerHTML='<thead><tr><th>Gün</th><th>Büyük periyot</th><th>Küçük periyot</th><th>Ay doğuş / batış</th><th>Güneş doğuş / batış</th><th>Ay evresi</th></tr></thead><tbody>'+rows.join('')+'</tbody>'}
+
+/* ---------- Meralar ---------- */
+const armed=new Set();
+const IL_ORDER=['Ankara','Kırıkkale','Kırşehir','Eskişehir','Bolu','Çankırı','Çorum','Yozgat','Konya','Aksaray','Diğer'];
+function ilList(){const s=new Set(S.meras.map(m=>m.il||'Diğer'));return[...IL_ORDER.filter(x=>s.has(x)),...[...s].filter(x=>!IL_ORDER.includes(x))]}
+function renderChips(){const ils=['Tümü',...ilList()];if(!ils.includes(S.il))S.il='Tümü';
+ $('#chips').innerHTML=ils.map(il=>{const n=il==='Tümü'?S.meras.length:S.meras.filter(m=>(m.il||'Diğer')===il).length;return`<button type="button" data-il="${esc(il)}" aria-pressed="${il===S.il}">${esc(il)} · ${n}</button>`}).join('')}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button[data-il]');if(!b)return;S.il=b.dataset.il;save();renderChips();renderMeras()});
+function renderMeras(){
+ renderChips();
+ const list=S.meras.filter(m=>S.il==='Tümü'||(m.il||'Diğer')===S.il).map(m=>{const w=prep(W[key(m)]),i=w?nowI(w):0,b=w?bestWin(w,i):null;return{m,w,i,b}}).sort((a,b)=>(b.b?.v??-1)-(a.b?.v??-1));
+ $('#meras').innerHTML=list.length?list.map(({m,w,i,b})=>`<article class="mera${m.id===S.sel?' on':''}">
+  <div class="hd"><div><span class="il">${esc(m.il||'Diğer')}</span><h3>${esc(m.name)}</h3><p class="mut">${me?fmtD(dist(me,m))+' uzakta':'Kızılay\'a '+fmtD(dist(KIZILAY,m))}</p></div><div class="sc">${w?w.sc[i].v:'–'}</div></div>
+  ${m.note?`<p>${esc(m.note)}</p>`:''}${m.approx?'<p class="warn">Konum yaklaşık; haritada işaretçiyi sürükleyip düzelt.</p>':''}${m.river?'<p class="warn">Barajlar su bırakınca nehir seviyesi aniden yükselebilir.</p>':''}
+  ${w?`<p>Rüzgâr ${nf(w.ws[i])} km/sa ${d16(w.wd[i])} · ${nf(w.p[i])} hPa (${sgn(w.sc[i].dp)})</p>`:'<p class="mut">Hava verisi yok</p>'}
+  ${b?`<p><b>En iyi:</b> ${esc(dayS(w.t[b.i]))} ${hm(w.t[b.i])}–${hm(w.t[b.i]+2*H1)} · puan ${Math.round(b.v)}</p>`:''}
+  <div class="row"><button data-a="sel" data-id="${esc(m.id)}">Seç</button><button class="btn ghost" data-a="map" data-id="${esc(m.id)}">Haritada</button><a class="btn ghost" href="${esc(windyUrl(m))}" target="_blank" rel="noopener">Windy</a><button class="btn ghost" data-a="ed" data-id="${esc(m.id)}">Düzenle</button><button class="btn ghost" data-a="del" data-id="${esc(m.id)}">${armed.has(m.id)?'Emin misin? Sil':'Sil'}</button></div>
+ </article>`).join(''):'<p class="mut">Bu ilde mera yok. Aşağıdan ekle ya da haritada işaretle.</p>'}
+$('#meras').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,m=S.meras.find(x=>x.id===id);if(!m)return;
+ if(b.dataset.a==='sel'){S.sel=id;save();load(false);window.scrollTo({top:0,behavior:'smooth'})}
+ else if(b.dataset.a==='map'){if(map){map.setView([m.lat,m.lng],14);$('#map').scrollIntoView({behavior:'smooth',block:'center'})}}
+ else if(b.dataset.a==='ed')openForm(m);
+ else if(b.dataset.a==='del'){if(!armed.has(id)){armed.add(id);setTimeout(()=>{armed.delete(id);renderMeras()},4000);renderMeras();return}
+  S.meras=S.meras.filter(x=>x.id!==id);if(S.sel===id)S.sel=S.meras[0]?.id||'';armed.delete(id);save();toast(m.name+' silindi');renderAll()}});
+let editId=null;
+function openForm(m,pos){editId=m?m.id:null;$('#mfT').textContent=m?'Merayı düzenle':'Yeni mera';
+ $('#mfName').value=m?m.name:'';$('#mfIl').value=m?(m.il||'Diğer'):(S.il!=='Tümü'?S.il:'Ankara');if(!$('#mfIl').value)$('#mfIl').value='Diğer';$('#mfLat').value=m?m.lat:(pos?pos.lat.toFixed(5):'');$('#mfLng').value=m?m.lng:(pos?pos.lng.toFixed(5):'');$('#mfNote').value=m?m.note||'':'';
+ $('#mf').hidden=false;$('#mf').scrollIntoView({behavior:'smooth',block:'center'});$('#mfName').focus({preventScroll:true})}
+$('#addMera').onclick=()=>openForm(null);$('#mfX').onclick=()=>{$('#mf').hidden=true};
+$('#mfGps').onclick=()=>{if(me){$('#mfLat').value=me.lat.toFixed(5);$('#mfLng').value=me.lng.toFixed(5)}else oneFix(p=>{$('#mfLat').value=p.lat.toFixed(5);$('#mfLng').value=p.lng.toFixed(5)})};
+$('#mfLat').addEventListener('input',e=>{const g=e.target.value.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);if(g){e.target.value=g[1];$('#mfLng').value=g[2]}});
+$('#mf').addEventListener('submit',e=>{e.preventDefault();const num=v=>parseFloat(String(v).replace(',','.'));
+ const lat=num($('#mfLat').value),lng=num($('#mfLng').value),name=$('#mfName').value.trim();
+ if(!name||!(lat>=-90&&lat<=90)||!(lng>=-180&&lng<=180)){toast('Ad ve geçerli bir koordinat gir');return}
+ const il=$('#mfIl').value;
+ if(editId){const m=S.meras.find(x=>x.id===editId);Object.assign(m,{name,il,lat,lng,note:$('#mfNote').value.trim(),approx:false})}
+ else{const id='m'+Date.now().toString(36);S.meras.push({id,il,name,lat,lng,note:$('#mfNote').value.trim()});S.sel=id}
+ save();$('#mf').hidden=true;toast('Mera kaydedildi');load(false)});
+
+/* ---------- Harita ---------- */
+let map=null,meras=null,catchL=null,trkL=null,meMk=null,accC=null,addMode=false;
+function initMap(){if(!window.L){$('#map').innerHTML='<p class="mut" style="padding:16px">Harita yüklenemedi (internet yok). Konum takibi yine çalışır.</p>';return}
+ map=L.map('map').setView([39.92,32.85],8);
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar'});
+ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap katkıcıları'});
+ osm.addTo(map);L.control.layers({'Harita':osm,'Uydu':sat}).addTo(map);
+ meras=L.layerGroup().addTo(map);catchL=L.layerGroup().addTo(map);trkL=L.polyline([],{color:'#ff5a1f',weight:4,opacity:.9}).addTo(map);
+ map.on('click',e=>{if(!addMode)return;setAdd(false);openForm(null,{lat:e.latlng.lat,lng:e.latlng.lng})});
+ if(S.meras.length)map.fitBounds(L.latLngBounds(S.meras.map(m=>[m.lat,m.lng])).pad(0.2))}
+function setAdd(v){addMode=v;$('#mapAdd').classList.toggle('on',v);$('#mapAdd').textContent=v?'Haritada bir noktaya dokun':'Haritada işaretle';if(map)map.getContainer().style.cursor=v?'crosshair':''}
+$('#mapAdd').onclick=()=>setAdd(!addMode);
+function drawMap(){if(!map)return;meras.clearLayers();
+ S.meras.forEach(m=>{const k=L.marker([m.lat,m.lng],{draggable:true,icon:L.divIcon({className:'pin'+(m.id===S.sel?' sel':''),html:'<span>'+esc(m.name)+'</span>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(meras);
+  k.on('click',()=>{S.sel=m.id;save();load(false)});
+  k.on('dragend',()=>{const p=k.getLatLng();m.lat=+p.lat.toFixed(5);m.lng=+p.lng.toFixed(5);m.approx=false;save();toast(m.name+' konumu güncellendi');load(false)})});
+ catchL.clearLayers();S.catches.forEach(c=>{if(c.lat!=null)L.circleMarker([c.lat,c.lng],{radius:6,color:'#fff',weight:2,fillColor:'#ff5a1f',fillOpacity:1}).bindPopup(esc(c.tur)+' · '+esc(dayS(c.t))+' '+hm(c.t)).addTo(catchL)});
+ trkL.setLatLngs(S.track.map(p=>[p[0],p[1]]))}
+
+/* ---------- Konum takibi ---------- */
+let watchId=null,wake=null,firstFix=true;
+function posErr(e){status(e.code===1?'Konum izni verilmedi. Adres çubuğundaki konum simgesinden izin ver.':'Konum alınamadı: '+e.message)}
+function oneFix(cb){if(!navigator.geolocation){toast('Bu tarayıcı konum vermiyor');return}toast('Konum alınıyor…');navigator.geolocation.getCurrentPosition(p=>{onPos(p);cb(me)},posErr,{enableHighAccuracy:true,timeout:20000})}
+function onPos(p){const c=p.coords;me={lat:c.latitude,lng:c.longitude,acc:c.accuracy,spd:c.speed,t:p.timestamp};
+ if(watchId!=null&&c.accuracy<=60){const l=S.track[S.track.length-1];if(!l||dist({lat:l[0],lng:l[1]},me)>=8){S.track.push([+me.lat.toFixed(6),+me.lng.toFixed(6),me.t]);if(S.track.length>20000)S.track.shift();save();if(trkL)trkL.addLatLng([me.lat,me.lng])}}
+ if(map){if(!meMk){meMk=L.marker([me.lat,me.lng],{icon:L.divIcon({className:'mepin',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:1000}).addTo(map);accC=L.circle([me.lat,me.lng],{radius:me.acc,color:'#2563eb',weight:1,fillOpacity:.08}).addTo(map)}
+  else{meMk.setLatLng([me.lat,me.lng]);accC.setLatLng([me.lat,me.lng]).setRadius(me.acc)}
+  if(firstFix){map.setView([me.lat,me.lng],Math.max(map.getZoom(),13));firstFix=false}}
+ if(firstFix===false&&!$('#sel').querySelector('option[value="here"]'))renderSel();
+ tStats();if(!tStats.t||Date.now()-tStats.t>15000){tStats.t=Date.now();renderMeras()}}
+function trackLen(){let s=0;for(let i=1;i<S.track.length;i++){const a=S.track[i-1],b=S.track[i];const d=dist({lat:a[0],lng:a[1]},{lat:b[0],lng:b[1]});if(b[2]-a[2]<30*6e4)s+=d}return s}
+function tStats(){const rows=[];
+ if(me){rows.push(['Konum',nf(me.lat,5)+', '+nf(me.lng,5)],['Doğruluk','± '+Math.round(me.acc)+' m'],['Hız',me.spd!=null?nf(me.spd*3.6,1)+' km/sa':'–']);
+  if(S.meras.length){const n=S.meras.map(m=>({m,d:dist(me,m)})).sort((a,b)=>a.d-b.d)[0];rows.push(['En yakın mera',esc(n.m.name)+' · '+fmtD(n.d)+' · '+DL[c8(brg(me,n.m))]])}
+  const L2=selLoc();if(L2&&L2.id!=='here')rows.push(['Seçili meraya',fmtD(dist(me,L2))+' · '+DL[c8(brg(me,L2))]+' ('+Math.round(brg(me,L2))+'°)'])}
+ else rows.push(['Konum',watchId!=null?'Bekleniyor…':'Takip kapalı']);
+ rows.push(['İz',S.track.length?fmtD(trackLen())+' · '+S.track.length+' nokta':'Henüz yok']);
+ if(S.track.length)rows.push(['İz başlangıcı',esc(dayS(S.track[0][2]))+' '+hm(S.track[0][2])]);
+ $('#tstats').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
+async function lockScreen(on){try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen');else if(wake){await wake.release();wake=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watchId!=null)lockScreen(true)});
+$('#trk').onclick=()=>{if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;lockScreen(false);$('#trk').textContent='Takibi başlat';$('#trk').classList.remove('on');tStats();return}
+ if(!navigator.geolocation){toast('Bu tarayıcı konum vermiyor');return}
+ watchId=navigator.geolocation.watchPosition(onPos,posErr,{enableHighAccuracy:true,maximumAge:5000,timeout:30000});lockScreen(true);
+ $('#trk').textContent='Takibi durdur';$('#trk').classList.add('on');tStats()};
+$('#center').onclick=()=>{if(me&&map)map.setView([me.lat,me.lng],15);else oneFix(p=>map&&map.setView([p.lat,p.lng],15))};
+$('#hereMera').onclick=()=>{if(me)openForm(null,me);else oneFix(p=>openForm(null,p))};
+let clrArm=false;$('#clrTrk').onclick=()=>{if(!clrArm){clrArm=true;$('#clrTrk').textContent='Emin misin? Sil';setTimeout(()=>{clrArm=false;$('#clrTrk').textContent='İzi sil'},4000);return}
+ S.track=[];save();clrArm=false;$('#clrTrk').textContent='İzi sil';drawMap();tStats();toast('İz silindi')};
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+$('#gpx').onclick=()=>{const x=s=>esc(s);
+ const wpt=S.meras.map(m=>`<wpt lat="${m.lat}" lon="${m.lng}"><name>${x(m.name)}</name></wpt>`).join('')+S.catches.filter(c=>c.lat!=null).map(c=>`<wpt lat="${c.lat}" lon="${c.lng}"><time>${new Date(c.t).toISOString()}</time><name>${x(c.tur)}</name></wpt>`).join('');
+ const trk=S.track.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"><time>${new Date(p[2]).toISOString()}</time></trkpt>`).join('');
+ dl('mera-izi-'+stamp()+'.gpx',`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Mera Defteri" xmlns="http://www.topografix.com/GPX/1/1">${wpt}<trk><name>Mera izi</name><trkseg>${trk}</trkseg></trk></gpx>`,'application/gpx+xml')};
+
+/* ---------- Av defteri ---------- */
+$('#cf').addEventListener('submit',e=>{e.preventDefault();const L2=selLoc(),w=CUR,i=w?nowI(w):0,fresh=me&&Date.now()-me.t<5*6e4;
+ const pos=fresh?{lat:me.lat,lng:me.lng}:L2?{lat:L2.lat,lng:L2.lng}:{lat:null,lng:null},m=moonIll(Date.now());
+ S.catches.unshift({id:Date.now().toString(36),t:Date.now(),tur:$('#cTur').value,boy:$('#cBoy').value.trim(),kg:$('#cKg').value.trim(),yem:$('#cYem').value.trim(),not:$('#cNot').value.trim(),
+  mera:L2?L2.name:'',src:fresh?'GPS':'mera',...pos,ay:phaseName(m.p),
+  wx:w?{p:w.p[i],dp:w.sc[i].dp,ws:w.ws[i],wd:w.wd[i],tmp:w.tmp[i],sc:w.sc[i].v,sol:w.sc[i].sol}:null});
+ save();['#cBoy','#cKg','#cNot'].forEach(s=>$(s).value='');toast('Av kaydedildi');renderCatches();drawMap()});
+const carm=new Set();
+function renderCatches(){$('#clist').innerHTML=S.catches.length?S.catches.map(c=>`<li><div><b>${esc(c.tur)}</b>${c.boy?' · '+esc(c.boy)+' cm':''}${c.kg?' · '+esc(c.kg)+' g':''}<br><span class="mut">${esc(dayS(c.t))} ${hm(c.t)} · ${esc(c.mera)}${c.yem?' · '+esc(c.yem):''}${c.not?' · '+esc(c.not):''}</span></div>
+ <button class="btn ghost" data-c="${esc(c.id)}" style="min-height:38px">${carm.has(c.id)?'Emin misin?':'Sil'}</button>
+ <div class="w">${c.wx?`Puan ${c.wx.sc} · ${nf(c.wx.p)} hPa (${sgn(c.wx.dp)}/3 sa) · rüzgâr ${nf(c.wx.ws)} km/sa ${d16(c.wx.wd)} · ${nf(c.wx.tmp)} °C · `:''}${esc(c.ay)}${c.wx&&c.wx.sol?' · '+esc(c.wx.sol):''} · konum: ${c.src==='GPS'?'GPS':'mera'}</div></li>`).join(''):'<li class="mut" style="display:block">Henüz kayıt yok. İlk balığı yukarıdan kaydet.</li>'}
+$('#clist').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const id=b.dataset.c;
+ if(!carm.has(id)){carm.add(id);setTimeout(()=>{carm.delete(id);renderCatches()},4000);renderCatches();return}
+ S.catches=S.catches.filter(c=>c.id!==id);carm.delete(id);save();renderCatches();drawMap()});
+
+/* ---------- Yedek ---------- */
+$('#exp').onclick=()=>dl('mera-defteri-yedek-'+stamp()+'.json',JSON.stringify({meras:S.meras,catches:S.catches,track:S.track},null,1),'application/json');
+$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.meras))throw 0;
+ S.meras=j.meras.filter(m=>m&&m.id&&isFinite(m.lat)&&isFinite(m.lng)).map(m=>({id:String(m.id),il:String(m.il||'Diğer'),name:String(m.name||'Mera'),lat:+m.lat,lng:+m.lng,note:String(m.note||''),approx:!!m.approx,river:!!m.river}));
+ S.catches=Array.isArray(j.catches)?j.catches:[];S.track=Array.isArray(j.track)?j.track:[];S.sel=S.meras[0]?.id||'';save();toast('Yedek yüklendi');load(false)}catch(x){toast('Dosya okunamadı')}e.target.value=''};
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>{el.style.display='none'},2600)}
+
+/* ---------- Başlat ---------- */
+function renderAll(){renderSel();const L2=selLoc();CUR=L2?prep(W[key(L2)]):null;status($('#status').textContent.startsWith('Hava verisi alınamadı')?$('#status').textContent:'');
+ renderHero();drawChart();renderSol();renderMeras();drawMap();renderCatches();tStats()}
+$('#sel').onchange=e=>{S.sel=e.target.value;save();load(false)};
+$('#refresh').onclick=()=>{for(const k in W)delete W[k].ok;dayCache.clear();load(true)};
+initMap();renderAll();load(false);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(()=>{for(const k in W)delete W[k].ok;renderAll();load(false)},5*6e4);
+}
+</script>
+</body>
+</html>
