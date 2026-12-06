@@ -20,6 +20,7 @@
    TYPE: Barlow Condensed başlık, Barlow metin; LAYOUT: şimdi > şerit > takvim > meralar > harita > defter */
 :root{color-scheme:light dark;--bg:light-dark(#eef2ef,#0d1514);--card:light-dark(#fff,#15201e);--ink:light-dark(#122120,#e5eeeb);--mut:light-dark(#566664,#93a5a1);--line:light-dark(#d3ddd9,#28352f);--lake:light-dark(#156460,#3db2a6);--lake2:light-dark(#9cc9c3,#2b6e67);--fire:#ff5a1f;--hero:#0f3a37}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:30px;margin-bottom:6px}h3{font-size:19px;font-weight:600}
@@ -35,7 +36,58 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
+
+<style>
+body.locked>*:not(#gate):not(#toast){display:none!important}
+#gate{position:fixed;inset:0;z-index:3000;overflow-y:auto;background:var(--hero);color:#e8f3f0;display:flex;align-items:flex-start;justify-content:center;padding:max(5vh,24px) 16px 40px}
+#gate[hidden]{display:none}
+.gbox{width:100%;max-width:420px;display:grid;gap:14px}
+.gbox img{border-radius:18px}
+.gbox h1{font-size:40px}
+.gsub{margin:-6px 0 4px;color:#a9c7c1}
+.gtabs{display:grid;grid-template-columns:1fr 1fr;background:#0b2b29;border-radius:12px;padding:4px}
+.gtabs button{background:transparent;color:#a9c7c1;min-height:42px}
+.gtabs button[aria-selected=true]{background:#1d4d49;color:#fff}
+#gf{display:grid;gap:12px}
+#gf label{color:#a9c7c1}
+#gf input:not([type=checkbox]){background:#0b2b29;color:#fff;border-color:#2f6460}
+#gate[data-m=in] .up{display:none!important}#gate[data-m=up] .in{display:none!important}
+.chk{display:flex!important;gap:10px;align-items:flex-start;font-size:14px}
+.chk input{width:22px;min-height:22px;margin:2px 0 0;flex:none;accent-color:#ff5a1f}
+#gate a{color:#ffb08f}
+#gGo{background:var(--fire);min-height:50px;font-size:17px}
+.link{background:none;color:#ffb08f;min-height:40px;padding:0;justify-self:start;text-decoration:underline}
+.gerr{margin:0;color:#ffd2bf;font-weight:600;min-height:1.2em}
+.or{display:flex;align-items:center;gap:10px;color:#a9c7c1;font-size:14px}.or::before,.or::after{content:"";flex:1;border-top:1px solid #2f6460}
+.gbtn{background:#fff;color:#1f1f1f;display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;font-size:16px}
+.gnote{font-size:13px;color:#a9c7c1;margin:0}
+.gwait{text-align:center;color:#a9c7c1}
+</style>
+<div id="gate">
+  <div class="gbox">
+    <img src="icons/icon-192.png" alt="" width="72" height="72">
+    <h1>Mera Defteri Ankara</h1>
+    <p class="gsub">Ankara ve çevre illerin meraları için rüzgâr, basınç, ay ve av saatleri</p>
+    <p class="gwait" id="gWait">Yükleniyor…</p>
+    <div id="gMain" hidden style="display:grid;gap:14px">
+      <div class="gtabs" role="tablist"><button type="button" id="tIn" role="tab" aria-selected="true">Giriş yap</button><button type="button" id="tUp" role="tab" aria-selected="false">Üye ol</button></div>
+      <form id="gf" novalidate>
+        <label class="up">Ad soyad<input id="gName" autocomplete="name" maxlength="60"></label>
+        <label>E-posta<input id="gMail" type="email" autocomplete="email" inputmode="email"></label>
+        <label>Şifre<input id="gPw" type="password" autocomplete="current-password"></label>
+        <label class="up">Şifre (tekrar)<input id="gPw2" type="password" autocomplete="new-password"></label>
+        <label class="up chk"><input type="checkbox" id="gKvkk"><span><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik politikasını ve aydınlatma metnini</a> okudum, kabul ediyorum.</span></label>
+        <p id="gErr" class="gerr" role="alert"></p>
+        <button id="gGo">Giriş yap</button>
+        <button type="button" id="gForgot" class="link in">Şifremi unuttum</button>
+      </form>
+      <div class="or">ya da</div>
+      <button type="button" id="gGoogle" class="gbtn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google ile devam et</button>
+      <p class="gnote">Google ile devam ederek <a href="gizlilik.html" target="_blank" rel="noopener">gizlilik politikasını</a> kabul etmiş olursun.</p>
+    </div>
+  </div>
+</div>
 
 <style>
 .hero{background:var(--hero);color:#e8f3f0}
@@ -86,6 +138,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
       <label style="color:#a9c7c1">Mera<select id="sel"></select></label>
       <button id="refresh" class="btn">Yenile</button>
       <a id="windy" class="btn ghost" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:#fff">Windy'de aç</a>
+      <a id="acctBtn" class="btn ghost" href="#acct" hidden style="align-items:center;text-decoration:none;color:#fff">Hesabım</a>
     </div>
   </div>
   <p id="ban" class="ban" hidden></p>
@@ -223,13 +276,34 @@ td b{font-weight:600}td time{white-space:nowrap}
 </div></section>
 
 <style>
+.acard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;max-width:560px}
+.acard p{margin:0}
+.danger{color:#c2410c}
+#acctBtn:not([hidden]){display:inline-flex}
+</style>
+<section class="band" id="acct" hidden><div class="wrap">
+  <h2>Hesabım</h2>
+  <div class="acard">
+    <p><b id="aName" style="font-size:20px"></b><br><span class="mut" id="aMail"></span></p>
+    <p id="aVer" class="warn" hidden>E-posta adresin henüz doğrulanmadı. Gelen kutunu (ve gereksiz klasörünü) kontrol et. <button type="button" id="aVerGo" class="link" style="color:inherit">Yeniden gönder</button></p>
+    <p class="mut" id="aSync">Bulut eşitlemesi hazırlanıyor…</p>
+    <div class="row"><button type="button" id="aOut" class="btn ghost">Çıkış yap</button><button type="button" id="aDel" class="btn ghost danger">Hesabımı sil</button></div>
+    <div id="aRe" hidden style="display:grid;gap:8px">
+      <p class="warn">Hesabın, meraların, av defterin ve izin kalıcı olarak silinecek. Onaylamak için şifreni gir.</p>
+      <label>Şifren<input id="aPw" type="password" autocomplete="current-password"></label>
+      <div class="row"><button type="button" id="aReGo" style="background:#c2410c">Hesabımı kalıcı olarak sil</button><button type="button" id="aReX" class="btn ghost">Vazgeç</button></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
 .foot{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 .foot p{max-width:70ch}
 </style>
 <footer class="band foot"><div class="wrap">
   <h3 style="color:var(--ink);margin-bottom:8px">Puan nasıl hesaplanıyor</h3>
   <p>Basınç eğilimi 25 puan (son 3 saatte yavaş düşüş en iyisi, sabit iyi, hızlı yükseliş zayıf), rüzgâr 20 puan (8–20 km/sa en iyisi), solunar periyot 25 puan, ışık 20 puan (şafak ve akşam alacakaranlığı en iyisi), ay evresi 10 puan (yeni ay ve dolunaya yakın günler). Yağış ve sert hamle puandan düşülür. Bu bir yol gösterici; kendi av defterin zamanla daha iyi öğretir.</p>
-  <p>Hava verisi: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), saatlik tahmin, 30 dakikada bir yenilenir. Güneş ve ay hesapları cihazda yapılır, internet olmadan da çalışır. Harita: © OpenStreetMap katkıcıları; uydu görüntüsü Esri. Meralar, avlar ve iz yalnızca bu cihazda saklanır.</p>
+  <p>Hava verisi: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), saatlik tahmin, 30 dakikada bir yenilenir. Güneş ve ay hesapları cihazda yapılır, internet olmadan da çalışır. Harita: © OpenStreetMap katkıcıları; uydu görüntüsü Esri. Üye girişi yapıldığında meralar, avlar ve iz hesabına bağlı olarak bulutta da saklanır.</p>
   <p>Av yasağı ve boy sınırları için Tarım ve Orman Bakanlığı'nın amatör balıkçılık tebliğine ve il müdürlüğü kararlarına bak. Baraj gölü kıyılarında ve Kızılırmak'ta su seviyesi aniden değişebilir. <a href="gizlilik.html">Gizlilik politikası</a></p>
   <div class="row"><button id="exp" class="btn ghost">Yedek al (JSON)</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:var(--ink)">Yedekten yükle<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
 </div></footer>
@@ -268,7 +342,8 @@ let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.meras))S=JSON.parse(JSON.stringify(DEF));
 S.catches=S.catches||[];S.track=S.track||[];S.il=S.il||'Tümü';
 const windyUrl=l=>{const a=(+l.lat).toFixed(3),b=(+l.lng).toFixed(3);return`https://www.windy.com/${a}/${b}?${a},${b},10`};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let SKEY=KEY;
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(window.MD&&window.MD.onSave)window.MD.onSave()};
 let W={};try{W=JSON.parse(localStorage.getItem(KEY+'.wx'))||{}}catch(e){}
 for(const k in W)delete W[k].ok;
 let me=null,CUR=null;
@@ -563,9 +638,121 @@ function renderAll(){renderSel();const L2=selLoc();CUR=L2?prep(W[key(L2)]):null;
  renderHero();drawChart();renderSol();renderMeras();drawMap();renderCatches();tStats()}
 $('#sel').onchange=e=>{S.sel=e.target.value;save();load(false)};
 $('#refresh').onclick=()=>{for(const k in W)delete W[k].ok;dayCache.clear();load(true)};
+const norm=s=>{s=s&&Array.isArray(s.meras)?s:JSON.parse(JSON.stringify(DEF));s.catches=Array.isArray(s.catches)?s.catches:[];s.track=Array.isArray(s.track)?s.track:[];s.il=s.il||'Tümü';if(!s.meras.find(m=>m.id===s.sel))s.sel=s.meras[0]?.id||'';return s};
+window.MD={onSave:null,toast,
+ get:()=>S,
+ use(k,data){SKEY=k;S=norm(data);try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}armed.clear();carm.clear();if(map){map.closePopup()}renderAll();load(false)},
+ local(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+ deviceData(){return this.local(KEY)},
+ fresh:()=>JSON.parse(JSON.stringify(DEF)),
+ stopTrack(){if(watchId!=null)$('#trk').click()},
+ invalidate(){if(map)setTimeout(()=>map.invalidateSize(),50);drawChart()}};
 initMap();renderAll();load(false);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{for(const k in W)delete W[k].ok;renderAll();load(false)},5*6e4);
+}
+</script>
+<script src="firebase-config.js"></script>
+<script src="lib/firebase/firebase-app-compat.js"></script>
+<script src="lib/firebase/firebase-auth-compat.js"></script>
+<script src="lib/firebase/firebase-firestore-compat.js"></script>
+<script>
+/* ---------- Üyelik (Firebase) ---------- */
+{
+const $=s=>document.querySelector(s),MD=window.MD,cfg=window.FIREBASE_CONFIG;
+const unlock=()=>{document.body.classList.remove('locked');$('#gate').hidden=true;MD.invalidate()};
+if(!cfg||!cfg.apiKey||!window.firebase){unlock()}
+else{
+ firebase.initializeApp(cfg);
+ const auth=firebase.auth(),db=firebase.firestore();
+ try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+ auth.languageCode='tr';
+ const KEY='meraDefteriAnkara.v2';
+ const ERR={'auth/invalid-email':'E-posta adresi geçersiz.','auth/missing-email':'E-posta adresini yaz.','auth/user-disabled':'Bu hesap kapatılmış.',
+  'auth/user-not-found':'E-posta ya da şifre hatalı.','auth/wrong-password':'E-posta ya da şifre hatalı.','auth/invalid-credential':'E-posta ya da şifre hatalı.','auth/invalid-login-credentials':'E-posta ya da şifre hatalı.',
+  'auth/email-already-in-use':'Bu e-posta ile zaten üye olunmuş. "Giriş yap" sekmesini kullan.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/missing-password':'Şifreni yaz.',
+  'auth/too-many-requests':'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.','auth/network-request-failed':'İnternet bağlantısı yok gibi görünüyor.',
+  'auth/popup-closed-by-user':'Google penceresi kapatıldı.','auth/cancelled-popup-request':'Google penceresi kapatıldı.','auth/unauthorized-domain':'Bu adres Firebase\'de yetkili alan adı olarak eklenmemiş.',
+  'auth/operation-not-allowed':'Bu giriş yöntemi Firebase\'de açılmamış.','auth/requires-recent-login':'Güvenlik için yeniden giriş yapman gerekiyor.','permission-denied':'Bulut verisine erişim reddedildi (Firestore kuralları).'};
+ const msg=e=>ERR[e&&e.code]||('Bir sorun oluştu: '+((e&&e.message)||e));
+ const gErr=t=>{$('#gErr').textContent=t||''};
+ let mode='in';
+ function setMode(m){mode=m;$('#gate').dataset.m=m;$('#tIn').setAttribute('aria-selected',m==='in');$('#tUp').setAttribute('aria-selected',m==='up');
+  $('#gGo').textContent=m==='in'?'Giriş yap':'Üye ol';$('#gPw').autocomplete=m==='in'?'current-password':'new-password';gErr('')}
+ setMode('in');
+ $('#tIn').onclick=()=>setMode('in');$('#tUp').onclick=()=>setMode('up');
+ const busy=(b)=>{$('#gGo').disabled=b;$('#gGoogle').disabled=b;$('#gGo').style.opacity=b?.6:1};
+ $('#gf').addEventListener('submit',async e=>{e.preventDefault();gErr('');
+  const mail=$('#gMail').value.trim(),pw=$('#gPw').value;
+  if(!mail){gErr('E-posta adresini yaz.');return}if(!pw){gErr('Şifreni yaz.');return}
+  if(mode==='up'){const name=$('#gName').value.trim();
+   if(!name){gErr('Adını soyadını yaz.');return}
+   if(pw.length<6){gErr('Şifre en az 6 karakter olmalı.');return}
+   if(pw!==$('#gPw2').value){gErr('Şifreler aynı değil.');return}
+   if(!$('#gKvkk').checked){gErr('Devam etmek için gizlilik politikasını onaylaman gerekiyor.');return}
+   busy(true);
+   try{const c=await auth.createUserWithEmailAndPassword(mail,pw);await c.user.updateProfile({displayName:name});
+    try{await c.user.sendEmailVerification()}catch(x){}
+    showAcct(auth.currentUser);MD.toast('Hoş geldin! Doğrulama bağlantısını e-postana gönderdik.')}
+   catch(x){gErr(msg(x))}finally{busy(false)}}
+  else{busy(true);try{await auth.signInWithEmailAndPassword(mail,pw)}catch(x){gErr(msg(x))}finally{busy(false)}}});
+ $('#gForgot').onclick=async()=>{const mail=$('#gMail').value.trim();if(!mail){gErr('Önce e-posta adresini yaz, sonra "Şifremi unuttum"a bas.');return}
+  try{await auth.sendPasswordResetEmail(mail);gErr('');MD.toast('Bu adres kayıtlıysa şifre sıfırlama bağlantısı gönderildi.')}catch(x){gErr(msg(x))}};
+ const gp=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
+ $('#gGoogle').onclick=async()=>{gErr('');busy(true);
+  try{await auth.signInWithPopup(gp())}
+  catch(x){if(x.code==='auth/popup-blocked'||x.code==='auth/operation-not-supported-in-this-environment'){try{await auth.signInWithRedirect(gp())}catch(y){gErr(msg(y))}}else gErr(msg(x))}
+  finally{busy(false)}};
+ auth.getRedirectResult().catch(x=>gErr(msg(x)));
+
+ /* Bulut eşitleme */
+ let uid=null,lastMain='',lastTrackLen=-1,lastTrackAt=0,tMain=null,tTrack=null;
+ const mainRef=()=>db.collection('users').doc(uid),trackRef=()=>mainRef().collection('data').doc('track');
+ const pack=s=>JSON.stringify({meras:s.meras,catches:s.catches,sel:s.sel,il:s.il,here:s.here||null});
+ const syncMsg=t=>{$('#aSync').textContent=t||('Verilerin bulutta, hesabına bağlı · son eşitleme '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))};
+ const syncErr=e=>syncMsg('Bulut eşitlemesi şu an yapılamadı: '+msg(e)+' Veriler telefonda duruyor, bağlantı gelince tekrar denenecek.');
+ async function pushMain(){if(!uid)return;const s=pack(MD.get());if(s===lastMain)return;const u=auth.currentUser;
+  await mainRef().set({data:s,name:u.displayName||'',email:u.email||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});lastMain=s;syncMsg()}
+ async function pushTrack(force){if(!uid)return;const t=MD.get().track;if(!force&&t.length===lastTrackLen)return;
+  await trackRef().set({pts:JSON.stringify(t.slice(-15000)),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});lastTrackLen=t.length;lastTrackAt=Date.now()}
+ function onSave(){clearTimeout(tMain);tMain=setTimeout(()=>pushMain().catch(syncErr),2000);
+  if(MD.get().track.length!==lastTrackLen&&!tTrack)tTrack=setTimeout(()=>{tTrack=null;pushTrack().catch(syncErr)},Date.now()-lastTrackAt>60000?3000:60000)}
+ function flush(){if(!uid||!MD.onSave)return;clearTimeout(tMain);clearTimeout(tTrack);tTrack=null;pushMain().catch(()=>{});pushTrack().catch(()=>{})}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+
+ function showAcct(u){$('#acct').hidden=false;$('#acctBtn').hidden=false;$('#aName').textContent=u.displayName||'Balıkçı';$('#aMail').textContent=u.email||'';
+  const pwUser=u.providerData.some(p=>p.providerId==='password');$('#aVer').hidden=!(pwUser&&!u.emailVerified)}
+ $('#aVerGo').onclick=async()=>{try{await auth.currentUser.sendEmailVerification();MD.toast('Doğrulama e-postası gönderildi')}catch(x){MD.toast(msg(x))}};
+ $('#aOut').onclick=async()=>{flush();await new Promise(r=>setTimeout(r,600));await auth.signOut();MD.toast('Çıkış yapıldı')};
+
+ /* Hesap silme */
+ let delArm=false;
+ async function doDelete(){const u=auth.currentUser,id=uid;MD.onSave=null;clearTimeout(tMain);clearTimeout(tTrack);
+  try{await trackRef().delete();await mainRef().delete();await u.delete();try{localStorage.removeItem(KEY+'.'+id)}catch(e){}$('#aRe').hidden=true;MD.toast('Hesabın ve tüm verilerin silindi')}
+  catch(x){MD.onSave=onSave;MD.toast(msg(x))}}
+ $('#aDel').onclick=async()=>{const u=auth.currentUser;if(!u)return;
+  if(!delArm){delArm=true;$('#aDel').textContent='Emin misin? Tüm veriler silinir';setTimeout(()=>{delArm=false;$('#aDel').textContent='Hesabımı sil'},5000);return}
+  delArm=false;$('#aDel').textContent='Hesabımı sil';
+  if(u.providerData.some(p=>p.providerId==='google.com')){try{await u.reauthenticateWithPopup(gp());await doDelete()}catch(x){MD.toast(msg(x))}}
+  else{$('#aRe').hidden=false;$('#aPw').focus()}};
+ $('#aReX').onclick=()=>{$('#aRe').hidden=true;$('#aPw').value=''};
+ $('#aReGo').onclick=async()=>{const u=auth.currentUser;
+  try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('#aPw').value));$('#aPw').value='';await doDelete()}catch(x){MD.toast(msg(x))}};
+
+ /* Oturum durumu */
+ auth.onAuthStateChanged(async u=>{
+  $('#gWait').hidden=true;$('#gMain').hidden=false;
+  if(!u){uid=null;MD.onSave=null;MD.stopTrack();$('#acct').hidden=true;$('#acctBtn').hidden=true;
+   document.body.classList.add('locked');$('#gate').hidden=false;MD.use(KEY+'.misafir',MD.fresh());return}
+  uid=u.uid;lastMain='';lastTrackLen=-1;const lk=KEY+'.'+uid;
+  MD.use(lk,MD.local(lk)||MD.deviceData()||MD.fresh());unlock();showAcct(u);
+  try{const[m,t]=await Promise.all([mainRef().get(),trackRef().get()]);
+   if(m.exists&&m.data().data){const d=JSON.parse(m.data().data),tr=t.exists&&t.data().pts?JSON.parse(t.data().pts):[],loc=MD.get().track;
+    d.track=loc.length>tr.length?loc:tr;MD.use(lk,d);lastMain=pack(MD.get());lastTrackLen=tr.length;if(loc.length>tr.length)pushTrack(true).catch(syncErr);syncMsg()}
+   else{await pushMain();await pushTrack(true)}
+  }catch(x){syncErr(x)}
+  MD.onSave=onSave});
+}
 }
 </script>
 </body>

@@ -1,6 +1,8 @@
 // Mera Defteri Ankara – çevrimdışı çalışma için service worker
-const V = 'mera-v2';
-const SHELL = ['./', 'index.html', 'gizlilik.html', 'manifest.webmanifest', 'lib/leaflet.js', 'lib/leaflet.css',
+const V = 'mera-v3';
+const SHELL = ['./', 'index.html', 'gizlilik.html', 'manifest.webmanifest', 'firebase-config.js',
+  'lib/leaflet.js', 'lib/leaflet.css',
+  'lib/firebase/firebase-app-compat.js', 'lib/firebase/firebase-auth-compat.js', 'lib/firebase/firebase-firestore-compat.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
 const TILES = 'mera-tiles';
 const MAX_TILES = 1500;
@@ -20,10 +22,8 @@ async function trimTiles() {
 }
 
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  // Hava verisi: her zaman ağdan (uygulama son veriyi kendisi saklar)
-  if (u.hostname.endsWith('open-meteo.com')) return;
+  const u = new URL(e.request.url);
   // Harita karoları: önce önbellek, yoksa ağ; gezilen bölgeler çevrimdışı da görünür
   if (u.hostname === 'tile.openstreetmap.org' || u.hostname === 'server.arcgisonline.com') {
     e.respondWith(caches.open(TILES).then(async c => {
@@ -35,10 +35,13 @@ self.addEventListener('fetch', e => {
     }).catch(() => new Response('', { status: 504 })));
     return;
   }
-  // Uygulama dosyaları ve yazı tipleri: önbellekten hemen ver, arkada yenile
-  if (u.origin === location.origin || u.hostname.endsWith('gstatic.com') || u.hostname.endsWith('googleapis.com')) {
+  // Uygulama dosyaları ve yazı tipleri: önbellekten hemen ver, arkada yenile.
+  // Firebase giriş ve veritabanı istekleri, Open-Meteo ve Windy hiç önbelleğe alınmaz.
+  const sameOrigin = u.origin === location.origin && !u.pathname.startsWith('/__/');
+  const fonts = u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
+  if (sameOrigin || fonts) {
     e.respondWith(caches.open(V).then(async c => {
-      const hit = await c.match(e.request, { ignoreSearch: u.origin === location.origin });
+      const hit = await c.match(e.request, { ignoreSearch: sameOrigin });
       const net = fetch(e.request).then(r => { if (r.ok || r.type === 'opaque') c.put(e.request, r.clone()); return r; }).catch(() => hit);
       return hit || net;
     }));
