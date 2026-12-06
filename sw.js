@@ -1,5 +1,5 @@
 // Mera Defteri Ankara – çevrimdışı çalışma için service worker
-const V = 'mera-v3';
+const V = 'mera-v4';
 const SHELL = ['./', 'index.html', 'gizlilik.html', 'manifest.webmanifest', 'firebase-config.js',
   'lib/leaflet.js', 'lib/leaflet.css',
   'lib/firebase/firebase-app-compat.js', 'lib/firebase/firebase-auth-compat.js', 'lib/firebase/firebase-firestore-compat.js',
